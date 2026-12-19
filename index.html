@@ -192,7 +192,7 @@
 
     .clima-strip {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -200,23 +200,399 @@
     .clima-strip::-webkit-scrollbar { display: none; }
 
     .clima-dia {
-      flex: 0 0 66px;
+      flex: 0 0 88px;
       background: var(--bg);
       border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 9px 6px;
+      border-radius: 15px;
+      padding: 9px 7px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      font-family: inherit;
+      color: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
     }
 
-    .clima-dia .c-data { font-size: 11px; font-weight: 700; color: var(--texto-2); white-space: nowrap; }
-    .clima-dia .c-ic { width: 24px; height: 24px; display: grid; place-items: center; color: var(--acento); }
+    button.clima-dia {
+      cursor: pointer;
+    }
+    button.clima-dia:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #101923;
+    }
+    button.clima-dia:focus-visible {
+      outline: 2px solid var(--acento);
+      outline-offset: 2px;
+    }
+    button.clima-dia:active {
+      transform: scale(0.97);
+    }
+
+    .clima-dia .c-data {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--texto-2);
+      white-space: nowrap;
+    }
+    .clima-dia .c-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 24px;
+    }
+    .clima-dia .c-ic {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      color: var(--acento);
+      flex-shrink: 0;
+    }
     .clima-dia.indisp .c-ic { color: var(--texto-3); }
-    .clima-dia .c-temp { font-family: "Plus Jakarta Sans", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--texto); }
-    .clima-dia .c-min { font-size: 11px; color: var(--texto-3); }
+    .clima-dia .c-chuva {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--texto-2);
+      white-space: nowrap;
+    }
+    .clima-dia .c-chuva.alta { color: var(--acento); }
+    .clima-dia .c-chuva svg { width: 10px; height: 10px; flex-shrink: 0; }
+    .clima-dia .c-range {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .clima-dia .c-lo { color: var(--texto-2); font-weight: 600; }
+    .clima-dia .c-sep { color: var(--texto-3); font-weight: 500; }
+    .clima-dia .c-hi { color: var(--texto); font-weight: 800; }
+    .clima-dia .c-indisp { font-size: 11px; font-weight: 600; color: var(--texto-3); }
+
+    /* ===== MODAL DETALHES DO CLIMA ===== */
+    dialog.clima-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(460px, calc(100vw - 24px));
+      max-height: min(86dvh, 720px);
+      background: var(--card);
+      color: var(--texto);
+      border: 1px solid var(--borda-forte);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.24s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.clima-dialog {
+        transform: translateY(10px) scale(0.97);
+      }
+    }
+
+    dialog.clima-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog.clima-dialog[open]:where(:not([data-closing])) {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+
+        @starting-style {
+          transform: translateY(10px) scale(0.97);
+        }
+      }
+    }
+
+    dialog.clima-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.clima-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(5, 9, 14, 0);
+      backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 0.24s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    dialog.clima-dialog[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(5, 9, 14, 0.72);
+      backdrop-filter: blur(4px);
+
+      @starting-style {
+        background-color: rgba(5, 9, 14, 0);
+        backdrop-filter: blur(0px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      dialog.clima-dialog,
+      dialog.clima-dialog::backdrop {
+        transition-duration: 0.1s;
+      }
+    }
+
+    .clima-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 16px 13px;
+      border-bottom: 1px solid var(--borda);
+      background: rgba(19, 27, 36, 0.96);
+      flex-shrink: 0;
+    }
+    .clima-modal-title-wrap { min-width: 0; }
+    .clima-modal-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--texto);
+    }
+    .clima-modal-cond {
+      font-size: 13px;
+      color: var(--texto-2);
+      margin-top: 2px;
+    }
+    .clima-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-nav-dia {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--elev);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .btn-nav-dia:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    .clima-modal-body {
+      padding: 15px 16px 18px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clima-resumo-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(160deg, #172230 0%, #101720 100%);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+    }
+    .clima-resumo-esq {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .clima-resumo-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--elev);
+      border: 1px solid var(--borda);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .clima-resumo-ic svg { width: 26px; height: 26px; }
+    .clima-resumo-temps {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .clima-resumo-temps .c-lo { color: var(--texto-2); font-weight: 700; }
+    .clima-resumo-temps .c-sep { color: var(--texto-3); font-weight: 500; }
+    .clima-resumo-sub {
+      font-size: 12px;
+      color: var(--texto-2);
+      margin-top: 3px;
+    }
+    .clima-resumo-chuva {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .clima-resumo-chuva strong {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--acento);
+      font-variant-numeric: tabular-nums;
+    }
+    .clima-resumo-chuva strong svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .clima-resumo-chuva span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--texto-2);
+      margin-top: 2px;
+    }
+
+    .clima-metricas {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .clima-metrica {
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+    .clima-metrica-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--texto-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .clima-metrica-val {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--texto);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .clima-metrica-sub {
+      font-size: 11.5px;
+      color: var(--texto-2);
+      margin-top: 1px;
+    }
+
+    .clima-sec-titulo {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--acento);
+      margin: 0 0 8px;
+    }
+
+    .clima-horas {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .clima-hora-row {
+      display: grid;
+      grid-template-columns: 42px 24px minmax(0, 1fr) auto 40px;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .clima-hora-row:last-child { border-bottom: none; }
+    .clima-hora-row.agora {
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .clima-h-hora {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--texto);
+      font-variant-numeric: tabular-nums;
+    }
+    .clima-hora-row.agora .clima-h-hora { color: var(--acento); }
+    .clima-h-ic {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+    }
+    .clima-h-ic svg { width: 19px; height: 19px; }
+    .clima-h-info { min-width: 0; }
+    .clima-h-cond {
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--texto);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clima-h-det {
+      font-size: 11px;
+      color: var(--texto-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clima-h-chuva {
+      text-align: right;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--texto-2);
+      white-space: nowrap;
+    }
+    .clima-h-chuva.alta { color: var(--acento); }
+    .clima-h-chuva-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .clima-h-chuva-top svg { width: 10px; height: 10px; flex-shrink: 0; }
+    .clima-h-chuva-mm {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--texto-3);
+    }
+    .clima-h-temp {
+      text-align: right;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--texto);
+      font-variant-numeric: tabular-nums;
+    }
 
     .clima-meta {
       display: flex;
@@ -1123,6 +1499,26 @@
     </div>
   </div>
 
+  <!-- MODAL: DETALHES DO CLIMA DO DIA -->
+  <dialog id="dialog-clima" class="clima-dialog" closedby="any" aria-labelledby="clima-modal-titulo">
+    <div class="clima-modal-head">
+      <div class="clima-modal-title-wrap">
+        <h1 id="clima-modal-titulo" class="clima-modal-title">Previsão do dia</h1>
+        <div id="clima-modal-cond" class="clima-modal-cond"></div>
+      </div>
+      <div class="clima-modal-actions">
+        <button type="button" class="btn-nav-dia" id="clima-prev-dia" onclick="navegarDiaClima(-1)" aria-label="Dia anterior">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="btn-nav-dia" id="clima-next-dia" onclick="navegarDiaClima(1)" aria-label="Próximo dia">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="btn-x" onclick="fecharModalClima()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="clima-modal-body" id="clima-modal-body"></div>
+  </dialog>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1393,30 +1789,92 @@
 
     // ===== PREVISÃO DO TEMPO (OPEN-METEO, RECARREGA SEMPRE) =====
     const DIAS_VIAGEM = [
-      { iso: "2026-12-28", label: "Seg 28" },
-      { iso: "2026-12-29", label: "Ter 29" },
-      { iso: "2026-12-30", label: "Qua 30" },
-      { iso: "2026-12-31", label: "Qui 31" },
-      { iso: "2027-01-01", label: "Sex 01" },
-      { iso: "2027-01-02", label: "Sáb 02" },
-      { iso: "2027-01-03", label: "Dom 03" },
-      { iso: "2027-01-04", label: "Seg 04" }
+      { iso: "2026-12-28", label: "Seg 28", full: "Segunda, 28 de dezembro" },
+      { iso: "2026-12-29", label: "Ter 29", full: "Terça, 29 de dezembro" },
+      { iso: "2026-12-30", label: "Qua 30", full: "Quarta, 30 de dezembro" },
+      { iso: "2026-12-31", label: "Qui 31", full: "Quinta, 31 de dezembro" },
+      { iso: "2027-01-01", label: "Sex 01", full: "Sexta, 1º de janeiro" },
+      { iso: "2027-01-02", label: "Sáb 02", full: "Sábado, 2 de janeiro" },
+      { iso: "2027-01-03", label: "Dom 03", full: "Domingo, 3 de janeiro" },
+      { iso: "2027-01-04", label: "Seg 04", full: "Segunda, 4 de janeiro" }
     ];
 
-    function iconeClima(code) {
+    const ICONE_GOTA = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+
+    let climaDadosMapa = null;
+    let climaDiaModalIso = null;
+
+    function iconeClima(code, isDay = 1) {
       if (code === null || code === undefined) {
-        return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>';
+        return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>';
       }
       if (code === 0) {
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        if (isDay === 0) {
+          return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        }
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
       }
-      if (code <= 3) {
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+      if (code === 1 || code === 2) {
+        if (isDay === 0) {
+          return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a5 5 0 0 0 6.5 6.5" stroke="#93C5FD"/><path d="M17.5 19H9a6 6 0 1 1 5.8-7.5h2.7a3.8 3.8 0 1 1 0 7.5Z" stroke="#CBD5E1"/></svg>';
+        }
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m5.2 1.8-1.4 1.4M20 10h2M6.8 5.8 5.4 4.4" stroke="#FBBF24"/><path d="M15.5 10a3.5 3.5 0 0 0-6.2-2.2" stroke="#FBBF24"/><path d="M17.5 19H8.5a5.5 5.5 0 1 1 5.3-6.8h3.7a3.4 3.4 0 1 1 0 6.8Z" stroke="#CBD5E1"/></svg>';
+      }
+      if (code === 3) {
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+      }
+      if (code === 45 || code === 48) {
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M6 17h12"/><path d="M8 21h8"/></svg>';
       }
       if (code >= 95) {
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/></svg>';
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/></svg>';
       }
-      return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>';
+      if (code >= 51 && code <= 57) {
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 17v2"/><path d="M12 18v2"/><path d="M16 17v2"/></svg>';
+      }
+      return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>';
+    }
+
+    function descricaoClima(code) {
+      const mapa = {
+        0: "Céu limpo",
+        1: "Poucas nuvens",
+        2: "Parcialmente nublado",
+        3: "Nublado",
+        45: "Neblina",
+        48: "Nevoeiro",
+        51: "Garoa leve",
+        53: "Garoa",
+        55: "Garoa forte",
+        56: "Garoa gelada",
+        57: "Garoa gelada forte",
+        61: "Chuva fraca",
+        63: "Chuva moderada",
+        65: "Chuva forte",
+        66: "Chuva gelada",
+        67: "Chuva gelada forte",
+        80: "Pancadas leves",
+        81: "Pancadas de chuva",
+        82: "Pancadas fortes",
+        95: "Tempestade",
+        96: "Tempestade com granizo",
+        99: "Tempestade forte"
+      };
+      return mapa[code] || "Tempo instável";
+    }
+
+    function rotuloUV(uv) {
+      if (uv === null || uv === undefined) return { txt: "—", cor: "var(--texto-2)" };
+      if (uv < 3) return { txt: "Baixo", cor: "#4ADE80" };
+      if (uv < 6) return { txt: "Moderado", cor: "#FACC15" };
+      if (uv < 8) return { txt: "Alto", cor: "#FB923C" };
+      if (uv < 11) return { txt: "Muito alto", cor: "#F87171" };
+      return { txt: "Extremo", cor: "#C084FC" };
+    }
+
+    function fmtMm(v) {
+      if (v === null || v === undefined) return "0,0 mm";
+      return v.toFixed(1).replace(".", ",") + " mm";
     }
 
     function renderClimaStrip(mapaDados) {
@@ -1426,36 +1884,236 @@
           return `
             <div class="clima-dia indisp" title="Previsão ainda indisponível">
               <span class="c-data">${d.label}</span>
-              <span class="c-ic">${iconeClima(null)}</span>
-              <span class="c-temp" style="color:var(--texto-3);font-size:11px;">Indisp.</span>
+              <span class="c-main"><span class="c-ic">${iconeClima(null)}</span></span>
+              <span class="c-indisp">Indisp.</span>
             </div>
           `;
         }
+        const rainPct = Math.round(info.rain || 0);
+        const minTemp = Math.round(info.min);
+        const maxTemp = Math.round(info.max);
+        const desc = descricaoClima(info.code);
         return `
-          <div class="clima-dia">
+          <button type="button" class="clima-dia" onclick="abrirModalClima('${d.iso}')" aria-label="${d.full}: ${desc}, ${rainPct}% de chuva, mínima ${minTemp}° e máxima ${maxTemp}°. Ver detalhes hora a hora">
             <span class="c-data">${d.label}</span>
-            <span class="c-ic">${iconeClima(info.code)}</span>
-            <span class="c-temp">${Math.round(info.max)}°</span>
-            <span class="c-min">${Math.round(info.min)}°${info.rain >= 20 ? " · " + info.rain + "%" : ""}</span>
-          </div>
+            <span class="c-main">
+              <span class="c-ic">${iconeClima(info.code, 1)}</span>
+              <span class="c-chuva${rainPct >= 30 ? " alta" : ""}">${ICONE_GOTA}${rainPct}%</span>
+            </span>
+            <span class="c-range"><span class="c-lo">${minTemp}</span><span class="c-sep"> - </span><span class="c-hi">${maxTemp}°</span></span>
+          </button>
         `;
       }).join("");
     }
 
+    // Fallbacks modernos para <dialog> (top-layer exit + light dismiss no Safari)
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        return false;
+      }
+      const probe = document.createElement("div");
+      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = "none";
+      supportsDisplayTransition = getComputedStyle(probe).display === "block";
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+    }
+
+    async function closeTopLayer(element) {
+      if (!element || !element.open) return;
+      if (!supportsTopLayerExit()) {
+        element.setAttribute("data-closing", "");
+        const animations = element.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 400))
+          ]);
+        }
+        if (!element.hasAttribute("data-closing")) return;
+        element.removeAttribute("data-closing");
+      }
+      element.close();
+    }
+
+    (function initDialogClima() {
+      const dialog = document.getElementById("dialog-clima");
+      if (!dialog) return;
+
+      dialog.addEventListener("cancel", (event) => {
+        if (!supportsTopLayerExit()) {
+          event.preventDefault();
+          closeTopLayer(dialog);
+        }
+      });
+
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+        dialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && outside(e)) closeTopLayer(dialog);
+          pressedOutside = false;
+        });
+      }
+    })();
+
+    function diasDisponiveisClima() {
+      if (!climaDadosMapa) return [];
+      return DIAS_VIAGEM.filter(d => Boolean(climaDadosMapa[d.iso]));
+    }
+
+    function renderModalClima(iso) {
+      const dia = DIAS_VIAGEM.find(d => d.iso === iso);
+      const info = climaDadosMapa && climaDadosMapa[iso];
+      if (!dia || !info) return;
+
+      climaDiaModalIso = iso;
+      document.getElementById("clima-modal-titulo").textContent = dia.full;
+      document.getElementById("clima-modal-cond").textContent = descricaoClima(info.code);
+
+      const disp = diasDisponiveisClima();
+      const idx = disp.findIndex(d => d.iso === iso);
+      document.getElementById("clima-prev-dia").disabled = idx <= 0;
+      document.getElementById("clima-next-dia").disabled = idx < 0 || idx >= disp.length - 1;
+
+      const minTemp = Math.round(info.min);
+      const maxTemp = Math.round(info.max);
+      const rainPct = Math.round(info.rain || 0);
+      const sensTxt = (typeof info.appMin === "number" && typeof info.appMax === "number")
+        ? `Sensação ${Math.round(info.appMin)} - ${Math.round(info.appMax)}°`
+        : `Mín ${minTemp}° · Máx ${maxTemp}°`;
+      const uvInfo = rotuloUV(info.uvMax);
+      const uvVal = typeof info.uvMax === "number" ? Math.round(info.uvMax) : "—";
+      const ventoVal = typeof info.windMax === "number" ? `até ${Math.round(info.windMax)} km/h` : "—";
+      const solVal = (info.sunrise && info.sunset) ? `${info.sunrise} · ${info.sunset}` : "—";
+      const precipTxt = typeof info.precipSum === "number"
+        ? (info.precipSum >= 0.1 ? `${fmtMm(info.precipSum)} previstos` : "Sem volume significativo")
+        : "Previsão diária";
+
+      const now = new Date();
+      const hojeIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const horaAgora = String(now.getHours()).padStart(2, "0");
+
+      const horasHtml = info.horas && info.horas.length
+        ? info.horas.map(h => {
+            const hh = h.hora.slice(0, 2);
+            const ehAgora = iso === hojeIso && hh === horaAgora;
+            const hRain = h.rain !== null && h.rain !== undefined ? Math.round(h.rain) : null;
+            const hTemp = typeof h.temp === "number" ? `${Math.round(h.temp)}°` : "—";
+            const detPartes = [];
+            if (typeof h.sens === "number") detPartes.push(`Sens. ${Math.round(h.sens)}°`);
+            if (typeof h.wind === "number") detPartes.push(`Vento ${Math.round(h.wind)} km/h`);
+            if (typeof h.hum === "number") detPartes.push(`Umid. ${Math.round(h.hum)}%`);
+            return `
+              <div class="clima-hora-row${ehAgora ? " agora" : ""}">
+                <span class="clima-h-hora">${hh}h</span>
+                <span class="clima-h-ic">${iconeClima(h.code, h.isDay)}</span>
+                <div class="clima-h-info">
+                  <div class="clima-h-cond">${descricaoClima(h.code)}</div>
+                  <div class="clima-h-det">${detPartes.join(" · ")}</div>
+                </div>
+                <div class="clima-h-chuva${hRain !== null && hRain >= 30 ? " alta" : ""}">
+                  <span class="clima-h-chuva-top">${ICONE_GOTA}${hRain !== null ? hRain + "%" : "—"}</span>
+                  ${typeof h.precip === "number" && h.precip >= 0.1 ? `<span class="clima-h-chuva-mm">${fmtMm(h.precip)}</span>` : ""}
+                </div>
+                <span class="clima-h-temp">${hTemp}</span>
+              </div>
+            `;
+          }).join("")
+        : '<div style="padding:16px;text-align:center;color:var(--texto-2);font-size:13px;">Previsão hora a hora indisponível para este dia.</div>';
+
+      const body = document.getElementById("clima-modal-body");
+      body.innerHTML = `
+        <div class="clima-resumo-hero">
+          <div class="clima-resumo-esq">
+            <div class="clima-resumo-ic">${iconeClima(info.code, 1)}</div>
+            <div>
+              <div class="clima-resumo-temps"><span class="c-lo">${minTemp}</span><span class="c-sep"> - </span><span>${maxTemp}°</span></div>
+              <div class="clima-resumo-sub">${sensTxt}</div>
+            </div>
+          </div>
+          <div class="clima-resumo-chuva">
+            <strong>${ICONE_GOTA}${rainPct}%</strong>
+            <span>${precipTxt}</span>
+          </div>
+        </div>
+
+        <div class="clima-metricas">
+          <div class="clima-metrica">
+            <div class="clima-metrica-lbl">Chuva no dia</div>
+            <div class="clima-metrica-val">${rainPct}% · ${fmtMm(info.precipSum)}</div>
+            <div class="clima-metrica-sub">Probabilidade máx. e volume</div>
+          </div>
+          <div class="clima-metrica">
+            <div class="clima-metrica-lbl">Vento máx.</div>
+            <div class="clima-metrica-val">${ventoVal}</div>
+            <div class="clima-metrica-sub">Rajada média prevista</div>
+          </div>
+          <div class="clima-metrica">
+            <div class="clima-metrica-lbl">Índice UV</div>
+            <div class="clima-metrica-val">${uvVal} <span style="font-size:12px;color:${uvInfo.cor};">· ${uvInfo.txt}</span></div>
+            <div class="clima-metrica-sub">Máxima do dia</div>
+          </div>
+          <div class="clima-metrica">
+            <div class="clima-metrica-lbl">Sol</div>
+            <div class="clima-metrica-val">${solVal}</div>
+            <div class="clima-metrica-sub">Nascer e pôr do sol</div>
+          </div>
+        </div>
+
+        <h2 class="clima-sec-titulo">Previsão hora a hora</h2>
+        <div class="clima-horas">${horasHtml}</div>
+      `;
+      body.scrollTop = 0;
+    }
+
+    function abrirModalClima(iso) {
+      if (!climaDadosMapa || !climaDadosMapa[iso]) return;
+      renderModalClima(iso);
+      const dialog = document.getElementById("dialog-clima");
+      dialog.removeAttribute("data-closing");
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function navegarDiaClima(delta) {
+      const disp = diasDisponiveisClima();
+      const idx = disp.findIndex(d => d.iso === climaDiaModalIso);
+      const prox = disp[idx + delta];
+      if (prox) renderModalClima(prox.iso);
+    }
+
+    function fecharModalClima() {
+      const dialog = document.getElementById("dialog-clima");
+      closeTopLayer(dialog);
+    }
+
     function carregarClima() {
+      climaDadosMapa = null;
       renderClimaStrip(null);
       const agoraEl = document.getElementById("clima-agora");
       const updEl = document.getElementById("clima-upd-hora");
       agoraEl.textContent = "Consultando tempo...";
       updEl.textContent = "";
 
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CASA_LOC.lat}&longitude=${CASA_LOC.lng}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=16&_t=${Date.now()}`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CASA_LOC.lat}&longitude=${CASA_LOC.lng}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,relative_humidity_2m,is_day&timezone=America%2FSao_Paulo&forecast_days=16&_t=${Date.now()}`;
       fetch(url, { cache: "no-store" })
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (!data) throw new Error("sem dados");
           if (data.current && typeof data.current.temperature_2m === "number") {
-            agoraEl.innerHTML = `${iconeClima(data.current.weather_code)} <span>Agora em Itanhaém: ${Math.round(data.current.temperature_2m)}°</span>`;
+            agoraEl.innerHTML = `${iconeClima(data.current.weather_code, data.current.is_day ?? 1)} <span>Agora em Itanhaém: ${Math.round(data.current.temperature_2m)}°</span>`;
           } else {
             agoraEl.textContent = "Previsão de Itanhaém";
           }
@@ -1464,6 +2122,25 @@
           const mm = String(now.getMinutes()).padStart(2, "0");
           updEl.textContent = `Atualizado às ${hh}:${mm}`;
 
+          const hourlyByDay = {};
+          if (data.hourly && data.hourly.time) {
+            data.hourly.time.forEach((ts, idx) => {
+              const [iso, hora] = ts.split("T");
+              if (!hourlyByDay[iso]) hourlyByDay[iso] = [];
+              hourlyByDay[iso].push({
+                hora: hora ? hora.slice(0, 5) : "",
+                temp: data.hourly.temperature_2m ? data.hourly.temperature_2m[idx] : null,
+                sens: data.hourly.apparent_temperature ? data.hourly.apparent_temperature[idx] : null,
+                rain: data.hourly.precipitation_probability ? data.hourly.precipitation_probability[idx] : null,
+                precip: data.hourly.precipitation ? data.hourly.precipitation[idx] : null,
+                code: data.hourly.weather_code ? data.hourly.weather_code[idx] : null,
+                wind: data.hourly.wind_speed_10m ? data.hourly.wind_speed_10m[idx] : null,
+                hum: data.hourly.relative_humidity_2m ? data.hourly.relative_humidity_2m[idx] : null,
+                isDay: data.hourly.is_day ? data.hourly.is_day[idx] : 1
+              });
+            });
+          }
+
           if (data.daily && data.daily.time) {
             const map = {};
             data.daily.time.forEach((iso, i) => {
@@ -1471,9 +2148,18 @@
                 code: data.daily.weather_code[i],
                 max: data.daily.temperature_2m_max[i],
                 min: data.daily.temperature_2m_min[i],
-                rain: data.daily.precipitation_probability_max ? (data.daily.precipitation_probability_max[i] || 0) : 0
+                appMax: data.daily.apparent_temperature_max ? data.daily.apparent_temperature_max[i] : null,
+                appMin: data.daily.apparent_temperature_min ? data.daily.apparent_temperature_min[i] : null,
+                rain: data.daily.precipitation_probability_max ? (data.daily.precipitation_probability_max[i] ?? 0) : 0,
+                precipSum: data.daily.precipitation_sum ? data.daily.precipitation_sum[i] : null,
+                windMax: data.daily.wind_speed_10m_max ? data.daily.wind_speed_10m_max[i] : null,
+                uvMax: data.daily.uv_index_max ? data.daily.uv_index_max[i] : null,
+                sunrise: data.daily.sunrise && data.daily.sunrise[i] ? data.daily.sunrise[i].split("T")[1] : null,
+                sunset: data.daily.sunset && data.daily.sunset[i] ? data.daily.sunset[i].split("T")[1] : null,
+                horas: hourlyByDay[iso] || []
               };
             });
+            climaDadosMapa = map;
             renderClimaStrip(map);
           }
         })
