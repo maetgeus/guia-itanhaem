@@ -636,6 +636,282 @@
 
     .btn-refresh:active { color: var(--acento); }
 
+    /* ===== HERO CARROSSEL (PREVISÃO <-> PRAIAS) ===== */
+    .hero-carousel-viewport {
+      overflow: hidden;
+      width: 100%;
+    }
+    .hero-carousel-track {
+      display: flex;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .hero-slide {
+      flex: 0 0 100%;
+      min-width: 0;
+    }
+    .hero-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borda);
+    }
+    .hero-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--texto-3);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .hero-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+    }
+    .hero-dot.ativo {
+      background: var(--elev);
+      border-color: var(--borda-forte);
+      color: var(--texto);
+    }
+    .hero-dot.ativo::before {
+      background: var(--acento);
+      opacity: 1;
+    }
+
+    /* ===== CARD QUALIDADE DAS PRAIAS (NO HERO) ===== */
+    .praias-hero-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 13px 14px;
+      color: var(--texto);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+    .praias-hero-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #101923;
+    }
+    .praias-hero-card:focus-visible {
+      outline: 2px solid var(--acento);
+      outline-offset: 2px;
+    }
+    .praias-hero-card:active { transform: scale(0.99); }
+    .praias-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .praias-hero-titulo {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--texto);
+    }
+    .praias-hero-fonte {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--texto-3);
+      background: var(--elev);
+      border: 1px solid var(--borda);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .praias-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .praia-stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--borda);
+      background: var(--card);
+    }
+    .praia-stat.prop {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+    .praia-stat.improp {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.25);
+    }
+    .praia-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .praia-dot.prop { background: #4ADE80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
+    .praia-dot.improp { background: #FB7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.45); }
+    .praia-stat strong {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--texto);
+    }
+    .praia-stat span {
+      font-size: 11.5px;
+      color: var(--texto-2);
+    }
+    .praias-hero-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--texto-2);
+    }
+    .praias-hero-cta {
+      color: var(--acento);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ===== MODAL QUALIDADE DAS PRAIAS ===== */
+    .praia-lista-box {
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .praia-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .praia-item:last-child { border-bottom: none; }
+    .praia-item-esq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .praia-item-nome {
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--texto);
+    }
+    .praia-item-ref {
+      font-size: 11.5px;
+      color: var(--texto-3);
+      margin-top: 1px;
+    }
+    .praia-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .praia-badge.prop { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
+    .praia-badge.improp { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+    .praia-dica {
+      background: var(--elev);
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 12.2px;
+      color: var(--texto-2);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .btn-cetesb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 42px;
+      background: var(--acento-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 13px;
+      color: var(--acento);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* ===== FAVORITOS EXPLORAR ===== */
+    .pill-fav {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-fav svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .fav-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.22);
+      color: #FDA4AF;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill-fav.ativo .fav-count {
+      background: rgba(11, 17, 23, 0.18);
+      color: #0B1117;
+    }
+    .card.card-fav {
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .pin-custom.pin-fav {
+      position: relative;
+      box-shadow: 0 0 0 2px #F43F5E, 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    .pin-custom.pin-fav::after {
+      content: "♥";
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #F43F5E;
+      color: #FFFFFF;
+      font-size: 9px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid #0B1117;
+    }
+
+
     /* ===== CARDS ===== */
     .card {
       background: var(--card);
@@ -1237,15 +1513,38 @@
           <h1>Itanhaém</h1>
           <span class="contador-pill" id="contador">28/12 · 04/01</span>
         </div>
-        <div class="clima-strip" id="clima-strip"></div>
-        <div class="clima-meta">
-          <span class="clima-agora" id="clima-agora">Consultando tempo...</span>
-          <span class="clima-upd">
-            <span id="clima-upd-hora"></span>
-            <button class="btn-refresh" onclick="carregarClima()" aria-label="Atualizar previsão" title="Atualizar">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            </button>
-          </span>
+        <div class="hero-carousel-viewport" id="hero-carousel-viewport">
+          <div class="hero-carousel-track" id="hero-carousel-track">
+            <div class="hero-slide">
+              <div class="clima-strip" id="clima-strip"></div>
+              <div class="clima-meta">
+                <span class="clima-agora" id="clima-agora">Consultando tempo...</span>
+                <span class="clima-upd">
+                  <span id="clima-upd-hora"></span>
+                  <button class="btn-refresh" onclick="carregarClima()" aria-label="Atualizar previsão" title="Atualizar">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+            <div class="hero-slide">
+              <button type="button" class="praias-hero-card" id="praias-hero-card" onclick="abrirModalPraias()" aria-label="Qualidade das praias de Itanhaém. Toque para ver praias próprias e impróprias">
+                <div class="praias-hero-top">
+                  <span class="praias-hero-titulo">Qualidade das praias</span>
+                  <span class="praias-hero-fonte">CETESB · Dez/2026</span>
+                </div>
+                <div class="praias-hero-stats" id="praias-hero-stats"></div>
+                <div class="praias-hero-foot">
+                  <span id="praias-hero-resumo"></span>
+                  <span class="praias-hero-cta">Ver todas ›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-dots" role="tablist" aria-label="Alternar entre previsão do tempo e qualidade das praias">
+          <button type="button" class="hero-dot ativo" id="hero-dot-0" role="tab" aria-selected="true" onclick="irSlideHero(0)">Previsão</button>
+          <button type="button" class="hero-dot" id="hero-dot-1" role="tab" aria-selected="false" onclick="irSlideHero(1)">Praias</button>
         </div>
       </section>
 
@@ -1365,7 +1664,11 @@
 
         <div class="filtros" id="filtros-bar">
           <button class="pill-f ativo" data-cat="todos" onclick="setFiltro('todos')">Todos</button>
-          <button class="pill-f" data-cat="salvos" onclick="setFiltro('salvos')">Salvos</button>
+          <button class="pill-f pill-fav" data-cat="salvos" id="pill-fav" onclick="setFiltro('salvos')">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>Favoritos</span>
+            <span class="fav-count" id="fav-count" style="display:none;">0</span>
+          </button>
           <button class="pill-f" data-cat="praia" onclick="setFiltro('praia')">Praias</button>
           <button class="pill-f" data-cat="quiosque" onclick="setFiltro('quiosque')">Quiosques</button>
           <button class="pill-f" data-cat="mercado" onclick="setFiltro('mercado')">Mercados e Padarias</button>
@@ -1517,6 +1820,20 @@
       </div>
     </div>
     <div class="clima-modal-body" id="clima-modal-body"></div>
+  </dialog>
+
+  <!-- MODAL: QUALIDADE DAS PRAIAS -->
+  <dialog id="dialog-praias" class="clima-dialog" closedby="any" aria-labelledby="praias-modal-titulo">
+    <div class="clima-modal-head">
+      <div class="clima-modal-title-wrap">
+        <h1 id="praias-modal-titulo" class="clima-modal-title">Qualidade das praias</h1>
+        <div class="clima-modal-cond">Boletim CETESB · Itanhaém (Dez/2026)</div>
+      </div>
+      <div class="clima-modal-actions">
+        <button type="button" class="btn-x" onclick="fecharModalPraias()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="clima-modal-body" id="praias-modal-body"></div>
   </dialog>
 
   <div class="toast" id="toast"></div>
@@ -1775,10 +2092,13 @@
       try { history.replaceState({ aba: "casa", pessoa: null, overlay: null }, "", "#casa"); } catch (e) {}
 
       initContador();
+      initHeroCarrossel();
+      renderCardPraiasHero();
       carregarClima();
       renderGaleria();
       renderComodos();
       renderListaViajantes();
+      atualizarBadgeFav();
       renderListaExplorar();
       renderMala();
     }
@@ -1944,30 +2264,170 @@
       element.close();
     }
 
-    (function initDialogClima() {
-      const dialog = document.getElementById("dialog-clima");
-      if (!dialog) return;
+    (function initDialogsNativos() {
+      ["dialog-clima", "dialog-praias"].forEach((id) => {
+        const dialog = document.getElementById(id);
+        if (!dialog) return;
 
-      dialog.addEventListener("cancel", (event) => {
-        if (!supportsTopLayerExit()) {
-          event.preventDefault();
-          closeTopLayer(dialog);
+        dialog.addEventListener("cancel", (event) => {
+          if (!supportsTopLayerExit()) {
+            event.preventDefault();
+            closeTopLayer(dialog);
+          }
+        });
+
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          const outside = (e) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+          dialog.addEventListener("pointerup", (e) => {
+            if (pressedOutside && outside(e)) closeTopLayer(dialog);
+            pressedOutside = false;
+          });
         }
       });
-
-      if (!("closedBy" in HTMLDialogElement.prototype)) {
-        const outside = (e) => {
-          const r = dialog.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        };
-        let pressedOutside = false;
-        dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
-        dialog.addEventListener("pointerup", (e) => {
-          if (pressedOutside && outside(e)) closeTopLayer(dialog);
-          pressedOutside = false;
-        });
-      }
     })();
+
+    // ===== CARROSSEL DO HERO (PREVISÃO <-> QUALIDADE DAS PRAIAS) =====
+    let slideHeroAtual = 0;
+    function irSlideHero(idx) {
+      slideHeroAtual = Math.max(0, Math.min(1, idx));
+      const track = document.getElementById("hero-carousel-track");
+      if (track) track.style.transform = `translateX(-${slideHeroAtual * 100}%)`;
+      [0, 1].forEach((i) => {
+        const dot = document.getElementById("hero-dot-" + i);
+        if (dot) {
+          dot.classList.toggle("ativo", i === slideHeroAtual);
+          dot.setAttribute("aria-selected", i === slideHeroAtual ? "true" : "false");
+        }
+      });
+    }
+
+    function initHeroCarrossel() {
+      const vp = document.getElementById("hero-carousel-viewport");
+      if (!vp || vp.dataset.swipeInit) return;
+      vp.dataset.swipeInit = "1";
+      let startX = 0, startY = 0, ignorar = false;
+      vp.addEventListener("touchstart", (e) => {
+        if (!e.touches.length) return;
+        ignorar = Boolean(e.target.closest(".clima-strip"));
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      vp.addEventListener("touchend", (e) => {
+        if (ignorar || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          irSlideHero(dx < 0 ? 1 : 0);
+        }
+      }, { passive: true });
+    }
+
+    // ===== QUALIDADE DAS PRAIAS (CETESB - ITANHAÉM) =====
+    const BALNEABILIDADE_PRAIAS = [
+      { nome: "Suarão (AFPESP)", ref: "Av. Monteiro Lobato, 4215", propria: true },
+      { nome: "Praia dos Pescadores", ref: "Próximo à Praça dos Pescadores", propria: true },
+      { nome: "Praia do Sonho", ref: "Av. Vicente de Carvalho", propria: true },
+      { nome: "Estância Balneária", ref: "Av. Cabuçu", propria: true },
+      { nome: "Campos Elíseos", ref: "Av. Monteiro Lobato, 8827", propria: false },
+      { nome: "Jardim Suarão", ref: "Av. Monteiro Lobato, 5500", propria: false },
+      { nome: "Parque Balneário", ref: "Av. Presidente Vargas", propria: false },
+      { nome: "Centro", ref: "Av. Rui Barbosa · Foz do Rio Itanhaém", propria: false },
+      { nome: "Jardim Cibratel", ref: "Av. Governador Mário Covas Jr.", propria: false },
+      { nome: "Jardim São Fernando", ref: "Av. Governador Mário Covas Jr.", propria: false },
+      { nome: "Balneário Jardim Regina", ref: "Av. Governador Mário Covas Jr.", propria: false },
+      { nome: "Balneário Gaivotas", ref: "Av. Flácides Ferreira", propria: false }
+    ];
+
+    function renderCardPraiasHero() {
+      const statsEl = document.getElementById("praias-hero-stats");
+      const resumoEl = document.getElementById("praias-hero-resumo");
+      if (!statsEl || !resumoEl) return;
+      const proprias = BALNEABILIDADE_PRAIAS.filter(p => p.propria);
+      const improprias = BALNEABILIDADE_PRAIAS.filter(p => !p.propria);
+      statsEl.innerHTML = `
+        <div class="praia-stat prop">
+          <span class="praia-dot prop"></span>
+          <div>
+            <strong>${proprias.length} Próprias</strong>
+            <span>Liberadas para banho</span>
+          </div>
+        </div>
+        <div class="praia-stat improp">
+          <span class="praia-dot improp"></span>
+          <div>
+            <strong>${improprias.length} Impróprias</strong>
+            <span>Evitar entrar no mar</span>
+          </div>
+        </div>
+      `;
+      resumoEl.textContent = "Próprias: " + proprias.map(p => p.nome.replace("Praia ", "")).slice(0, 3).join(", ") + "…";
+    }
+
+    function abrirModalPraias() {
+      const proprias = BALNEABILIDADE_PRAIAS.filter(p => p.propria);
+      const improprias = BALNEABILIDADE_PRAIAS.filter(p => !p.propria);
+      const renderLista = (lista) => lista.map(p => `
+        <div class="praia-item">
+          <div class="praia-item-esq">
+            <span class="praia-dot ${p.propria ? "prop" : "improp"}"></span>
+            <div>
+              <div class="praia-item-nome">${p.nome}</div>
+              <div class="praia-item-ref">${p.ref}</div>
+            </div>
+          </div>
+          <span class="praia-badge ${p.propria ? "prop" : "improp"}">${p.propria ? "Própria" : "Imprópria"}</span>
+        </div>
+      `).join("");
+
+      const body = document.getElementById("praias-modal-body");
+      body.innerHTML = `
+        <div class="praias-hero-stats" style="margin-bottom:14px;">
+          <div class="praia-stat prop">
+            <span class="praia-dot prop"></span>
+            <div>
+              <strong>${proprias.length} Próprias</strong>
+              <span>Bandeira verde</span>
+            </div>
+          </div>
+          <div class="praia-stat improp">
+            <span class="praia-dot improp"></span>
+            <div>
+              <strong>${improprias.length} Impróprias</strong>
+              <span>Bandeira vermelha</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="clima-sec-titulo" style="color:#4ADE80;">Próprias para banho (${proprias.length})</h2>
+        <div class="praia-lista-box">${renderLista(proprias)}</div>
+
+        <h2 class="clima-sec-titulo" style="color:#FB7185;">Impróprias para banho (${improprias.length})</h2>
+        <div class="praia-lista-box">${renderLista(improprias)}</div>
+
+        <div class="praia-dica">
+          <strong>Dica:</strong> após chuvas fortes, a CETESB recomenda evitar o banho de mar por 24 a 48 horas e observar sempre a bandeira no ponto da praia.
+        </div>
+
+        <a class="btn-cetesb" href="https://qualipraia.cetesb.sp.gov.br/qualidade-da-praia/" target="_blank" rel="noopener">
+          Consultar boletim ao vivo na CETESB ↗
+        </a>
+      `;
+      body.scrollTop = 0;
+
+      const dialog = document.getElementById("dialog-praias");
+      dialog.removeAttribute("data-closing");
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function fecharModalPraias() {
+      const dialog = document.getElementById("dialog-praias");
+      closeTopLayer(dialog);
+    }
 
     function diasDisponiveisClima() {
       if (!climaDadosMapa) return [];
@@ -2589,17 +3049,32 @@
       if (mapa) renderPinsMapa();
     }
 
+    let mapaCardAtual = null;
+
+    function atualizarBadgeFav() {
+      const badge = document.getElementById("fav-count");
+      if (!badge) return;
+      const qtd = favoritos.length;
+      badge.textContent = String(qtd);
+      badge.style.display = qtd > 0 ? "inline-flex" : "none";
+    }
+
     function toggleFav(id) {
       if (favoritos.includes(id)) {
         favoritos = favoritos.filter(x => x !== id);
-        toast("Removido dos salvos");
+        toast("Removido dos favoritos");
       } else {
         favoritos.push(id);
-        toast("Salvo");
+        toast("Adicionado aos favoritos");
       }
       localStorage.setItem("ita_favs_v6", JSON.stringify(favoritos));
+      atualizarBadgeFav();
       renderListaExplorar();
       if (mapa) renderPinsMapa();
+      if (mapaCardAtual && mapaCardAtual.id === id) {
+        if (filtroAtual === "salvos" && !favoritos.includes(id)) fecharCardMapa();
+        else abrirCardMapa(mapaCardAtual);
+      }
     }
 
     function lugaresFiltrados(incluirBusca) {
@@ -2619,13 +3094,13 @@
       const itens = lugaresFiltrados(true);
       const el = document.getElementById("lista-lugares");
       if (!itens.length) {
-        el.innerHTML = `<div class="vazio">${filtroAtual === "salvos" ? "Nenhum lugar salvo ainda." : "Nenhum lugar encontrado."}</div>`;
+        el.innerHTML = `<div class="vazio">${filtroAtual === "salvos" ? "Nenhum favorito ainda. Toque no coração de qualquer lugar para salvar aqui." : "Nenhum lugar encontrado."}</div>`;
         return;
       }
       el.innerHTML = itens.map(l => {
         const salvo = favoritos.includes(l.id);
         return `
-          <article class="card">
+          <article class="card${salvo ? " card-fav" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
               <div>
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
@@ -2635,7 +3110,7 @@
                 <h3 style="font-size:16px;">${l.nome}</h3>
                 ${l.info ? `<div style="font-size:12.8px;color:var(--texto-2);margin-top:3px;">${l.info}</div>` : ""}
               </div>
-              <button class="btn-fav ${salvo ? "salvo" : ""}" onclick="toggleFav('${l.id}')" aria-label="Salvar">
+              <button class="btn-fav ${salvo ? "salvo" : ""}" onclick="toggleFav('${l.id}')" aria-label="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}" aria-pressed="${salvo}" title="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="${salvo ? "#F43F5E" : "none"}" stroke="${salvo ? "#F43F5E" : "currentColor"}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               </button>
             </div>
@@ -2693,12 +3168,13 @@
 
       itens.forEach(l => {
         const cor = COR_CAT[l.cat] || "#38BDF8";
+        const salvo = favoritos.includes(l.id);
         const ic = L.divIcon({
           className: "",
-          html: `<div class="pin-custom" style="width:31px;height:31px;background:${cor};">${ICONE_PIN[l.cat] || ""}</div>`,
+          html: `<div class="pin-custom${salvo ? " pin-fav" : ""}" style="width:31px;height:31px;background:${cor};">${ICONE_PIN[l.cat] || ""}</div>`,
           iconSize: [31, 31], iconAnchor: [15, 15]
         });
-        L.marker([l.lat, l.lng], { icon: ic })
+        L.marker([l.lat, l.lng], { icon: ic, zIndexOffset: salvo ? 200 : 0 })
           .addTo(camadaPins)
           .on("click", (e) => {
             L.DomEvent.stopPropagation(e);
@@ -2715,7 +3191,14 @@
     }
 
     function abrirCardMapa(l) {
+      mapaCardAtual = l;
       const distTxt = l.ehCasa ? "" : formatarDistancia(calcDistKm(CASA_LOC.lat, CASA_LOC.lng, l.lat, l.lng));
+      const salvo = !l.ehCasa && favoritos.includes(l.id);
+      const favBtn = l.ehCasa ? "" : `
+        <button class="btn-fav ${salvo ? "salvo" : ""}" style="width:32px;height:32px;border-radius:10px;" onclick="toggleFav('${l.id}')" aria-label="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}" aria-pressed="${salvo}" title="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="${salvo ? "#F43F5E" : "none"}" stroke="${salvo ? "#F43F5E" : "currentColor"}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </button>
+      `;
       const card = document.getElementById("mapa-card");
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
@@ -2727,7 +3210,10 @@
             <h3 style="font-size:16.5px;">${l.nome}</h3>
             ${l.info ? `<div style="font-size:12.8px;color:var(--texto-2);margin-top:3px;">${l.info}</div>` : ""}
           </div>
-          <button class="btn-x" onclick="fecharCardMapa()" aria-label="Fechar">✕</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${favBtn}
+            <button class="btn-x" onclick="fecharCardMapa()" aria-label="Fechar">✕</button>
+          </div>
         </div>
         <div class="rotas">${botoesRota(l)}</div>
       `;
@@ -2736,6 +3222,7 @@
     }
 
     function fecharCardMapa() {
+      mapaCardAtual = null;
       document.getElementById("mapa-card").classList.remove("visivel");
     }
 
