@@ -1,0 +1,68 @@
+name: Atualizar balneabilidade das praias
+
+on:
+  schedule:
+    # A cada 1 hora
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Buscar boletim CETESB de Itanhaém
+        run: |
+          python3 - <<'EOF'
+          import json
+          import re
+          import urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          URL = "https://qualipraia.cetesb.sp.gov.br/qualidade-da-praia/"
+          brt = timezone(timedelta(hours=-3))
+          agora = datetime.now(brt).strftime("%d/%m/%Y %H:%M")
+
+          with open("praias.json", "r", encoding="utf-8") as f:
+              atual = json.load(f)
+
+          try:
+              req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  html = resp.read().decode("utf-8", errors="ignore")
+
+              # Procura o bloco de Itanhaém no boletim HTML da CETESB
+              m = re.search(r"ITANHA[EÉ]M(.*?)(?:PERU[IÍ]BE|MONGAGU[AÁ]|</table>)", html, re.S | re.I)
+              if m:
+                  bloco = m.group(1)
+                  linhas = re.findall(r"<tr[^>]*>(.*?)</tr>", bloco, re.S | re.I)
+                  novas = []
+                  for tr in linhas:
+                      cols = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
+                      if len(cols) >= 3:
+                          nome, ref, status = cols[0], cols[1], cols[-1]
+                          if nome and re.search(r"pr[oó]pria|impr[oó]pria", status, re.I):
+                              propria = not bool(re.search(r"impr[oó]pria", status, re.I))
+                              novas.append({"nome": nome, "ref": ref, "propria": propria})
+                  if novas:
+                      atual["praias"] = novas
+          except Exception as e:
+              print(f"Aviso ao consultar CETESB: {e}")
+
+          atual["atualizadoEm"] = agora
+          with open("praias.json", "w", encoding="utf-8") as f:
+              json.dump(atual, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          EOF
+
+      - name: Commit e push se houver alterações
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add praias.json
+          git diff --staged --quiet || (git commit -m "chore: atualiza balneabilidade das praias" && git push)

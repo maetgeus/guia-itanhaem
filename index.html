@@ -192,60 +192,54 @@
 
     .clima-strip {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .clima-strip::-webkit-scrollbar { display: none; }
-
-    .clima-dia {
-      flex: 0 0 88px;
+      flex-direction: column;
       background: var(--bg);
       border: 1px solid var(--borda);
       border-radius: 15px;
-      padding: 9px 7px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .clima-dia {
+      width: 100%;
+      height: 40px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--borda);
+      padding: 0 12px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 60px 24px minmax(0, 1fr) auto 12px;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-family: inherit;
       color: inherit;
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+      transition: background-color 0.15s ease;
     }
+    .clima-dia:last-child { border-bottom: none; }
 
     button.clima-dia {
       cursor: pointer;
     }
     button.clima-dia:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: #101923;
+      background: rgba(56, 189, 248, 0.06);
     }
     button.clima-dia:focus-visible {
       outline: 2px solid var(--acento);
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
     button.clima-dia:active {
-      transform: scale(0.97);
+      background: rgba(56, 189, 248, 0.11);
     }
 
     .clima-dia .c-data {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--texto-2);
+      color: var(--texto);
       white-space: nowrap;
     }
-    .clima-dia .c-main {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-height: 24px;
-    }
     .clima-dia .c-ic {
-      width: 21px;
-      height: 21px;
+      width: 22px;
+      height: 22px;
       display: grid;
       place-items: center;
       color: var(--acento);
@@ -255,28 +249,40 @@
     .clima-dia .c-chuva {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--texto-2);
+      color: var(--texto-3);
       white-space: nowrap;
     }
     .clima-dia .c-chuva.alta { color: var(--acento); }
     .clima-dia .c-chuva svg { width: 10px; height: 10px; flex-shrink: 0; }
     .clima-dia .c-range {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      line-height: 1.1;
+      text-align: right;
     }
     .clima-dia .c-lo { color: var(--texto-2); font-weight: 600; }
     .clima-dia .c-sep { color: var(--texto-3); font-weight: 500; }
     .clima-dia .c-hi { color: var(--texto); font-weight: 800; }
-    .clima-dia .c-indisp { font-size: 11px; font-weight: 600; color: var(--texto-3); }
+    .clima-dia .c-chev {
+      color: var(--texto-3);
+      font-size: 15px;
+      line-height: 1;
+      text-align: right;
+    }
+    .clima-dia .c-indisp {
+      grid-column: 3 / -1;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--texto-3);
+      text-align: right;
+    }
 
     /* ===== MODAL DETALHES DO CLIMA ===== */
     dialog.clima-dialog {
@@ -407,36 +413,38 @@
       min-height: 0;
     }
 
-    .clima-resumo-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+    .clima-resumo-card {
       background: linear-gradient(160deg, #172230 0%, #101720 100%);
       border: 1px solid var(--borda);
       border-radius: 16px;
       padding: 14px 15px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .clima-resumo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
     .clima-resumo-esq {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
     .clima-resumo-ic {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--elev);
       border: 1px solid var(--borda);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
-    .clima-resumo-ic svg { width: 26px; height: 26px; }
+    .clima-resumo-ic svg { width: 24px; height: 24px; }
     .clima-resumo-temps {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
@@ -446,7 +454,7 @@
     .clima-resumo-sub {
       font-size: 12px;
       color: var(--texto-2);
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .clima-resumo-chuva {
       text-align: right;
@@ -457,50 +465,46 @@
       align-items: center;
       gap: 4px;
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--acento);
       font-variant-numeric: tabular-nums;
     }
-    .clima-resumo-chuva strong svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .clima-resumo-chuva strong svg { width: 13px; height: 13px; flex-shrink: 0; }
     .clima-resumo-chuva span {
       display: block;
       font-size: 11.5px;
       color: var(--texto-2);
       margin-top: 2px;
     }
-
-    .clima-metricas {
+    .clima-resumo-extras {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--borda);
     }
-    .clima-metrica {
-      background: var(--bg);
-      border: 1px solid var(--borda);
-      border-radius: 13px;
-      padding: 10px 12px;
+    .clima-extra-item {
+      min-width: 0;
     }
-    .clima-metrica-lbl {
-      font-size: 11px;
+    .clima-extra-lbl {
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--texto-3);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-    .clima-metrica-val {
+    .clima-extra-val {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 14.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--texto);
-      margin-top: 3px;
+      margin-top: 2px;
       font-variant-numeric: tabular-nums;
-    }
-    .clima-metrica-sub {
-      font-size: 11.5px;
-      color: var(--texto-2);
-      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .clima-sec-titulo {
@@ -636,198 +640,97 @@
 
     .btn-refresh:active { color: var(--acento); }
 
-    /* ===== HERO CARROSSEL (PREVISÃO <-> PRAIAS) ===== */
-    .hero-carousel-viewport {
-      overflow: hidden;
-      width: 100%;
+    /* ===== HERO SELETOR (PREVISÃO <-> PRAIAS) ===== */
+    .hero-kpi-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .hero-carousel-track {
-      display: flex;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-    .hero-slide {
-      flex: 0 0 100%;
-      min-width: 0;
-    }
-    .hero-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--borda);
-    }
-    .hero-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--texto-3);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .hero-dot::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      opacity: 0.55;
-    }
-    .hero-dot.ativo {
-      background: var(--elev);
-      border-color: var(--borda-forte);
-      color: var(--texto);
-    }
-    .hero-dot.ativo::before {
-      background: var(--acento);
-      opacity: 1;
-    }
-
-    /* ===== CARD QUALIDADE DAS PRAIAS (NO HERO) ===== */
-    .praias-hero-card {
-      width: 100%;
-      text-align: left;
+    .hero-kpi-btn {
       background: var(--bg);
       border: 1px solid var(--borda);
-      border-radius: 16px;
-      padding: 13px 14px;
+      border-radius: 13px;
+      padding: 10px 12px;
+      text-align: left;
       color: var(--texto);
       font-family: inherit;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .praias-hero-card:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: #101923;
+    .hero-kpi-btn.ativo {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
     }
-    .praias-hero-card:focus-visible {
-      outline: 2px solid var(--acento);
-      outline-offset: 2px;
+    .hero-kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--texto-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .praias-hero-card:active { transform: scale(0.99); }
-    .praias-hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .praias-hero-titulo {
+    .hero-kpi-val {
       font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 14.5px;
       font-weight: 800;
       color: var(--texto);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .praias-hero-fonte {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--texto-3);
+    .hero-kpi-val svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .hero-panel.hidden { display: none; }
+    .btn-hero-expand {
+      width: 100%;
+      margin-top: 8px;
       background: var(--elev);
       border: 1px solid var(--borda);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .praias-hero-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .praia-stat {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--borda);
-      background: var(--card);
-    }
-    .praia-stat.prop {
-      background: rgba(34, 197, 94, 0.1);
-      border-color: rgba(34, 197, 94, 0.25);
-    }
-    .praia-stat.improp {
-      background: rgba(244, 63, 94, 0.1);
-      border-color: rgba(244, 63, 94, 0.25);
-    }
-    .praia-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .praia-dot.prop { background: #4ADE80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
-    .praia-dot.improp { background: #FB7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.45); }
-    .praia-stat strong {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--texto);
-    }
-    .praia-stat span {
-      font-size: 11.5px;
-      color: var(--texto-2);
-    }
-    .praias-hero-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--texto-2);
-    }
-    .praias-hero-cta {
+      border-radius: 11px;
+      padding: 8px 12px;
       color: var(--acento);
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 700;
-      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s ease;
     }
+    .btn-hero-expand:hover { border-color: rgba(56, 189, 248, 0.4); }
 
-    /* ===== MODAL QUALIDADE DAS PRAIAS ===== */
+    /* ===== LISTA INLINE DE PRAIAS (NO HERO) ===== */
     .praia-lista-box {
       background: var(--bg);
       border: 1px solid var(--borda);
       border-radius: 15px;
       overflow: hidden;
-      margin-bottom: 14px;
     }
     .praia-item {
+      height: 40px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 13px;
+      padding: 0 12px;
       border-bottom: 1px solid var(--borda);
     }
     .praia-item:last-child { border-bottom: none; }
-    .praia-item-esq {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
     .praia-item-nome {
-      font-size: 13.8px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--texto);
-    }
-    .praia-item-ref {
-      font-size: 11.5px;
-      color: var(--texto-3);
-      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .praia-badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -836,28 +739,14 @@
     }
     .praia-badge.prop { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
     .praia-badge.improp { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
-    .praia-dica {
-      background: var(--elev);
-      border: 1px solid var(--borda);
-      border-radius: 13px;
-      padding: 11px 13px;
-      font-size: 12.2px;
-      color: var(--texto-2);
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-    .btn-cetesb {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 42px;
-      background: var(--acento-bg);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 13px;
+    .praia-cetesb-link {
       color: var(--acento);
+      font-size: 11.5px;
+      font-weight: 700;
       text-decoration: none;
+      white-space: nowrap;
+    }
+    .praia-cetesb-link:hover { text-decoration: underline; }
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 700;
@@ -1513,38 +1402,35 @@
           <h1>Itanhaém</h1>
           <span class="contador-pill" id="contador">28/12 · 04/01</span>
         </div>
-        <div class="hero-carousel-viewport" id="hero-carousel-viewport">
-          <div class="hero-carousel-track" id="hero-carousel-track">
-            <div class="hero-slide">
-              <div class="clima-strip" id="clima-strip"></div>
-              <div class="clima-meta">
-                <span class="clima-agora" id="clima-agora">Consultando tempo...</span>
-                <span class="clima-upd">
-                  <span id="clima-upd-hora"></span>
-                  <button class="btn-refresh" onclick="carregarClima()" aria-label="Atualizar previsão" title="Atualizar">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-                  </button>
-                </span>
-              </div>
-            </div>
-            <div class="hero-slide">
-              <button type="button" class="praias-hero-card" id="praias-hero-card" onclick="abrirModalPraias()" aria-label="Qualidade das praias de Itanhaém. Toque para ver praias próprias e impróprias">
-                <div class="praias-hero-top">
-                  <span class="praias-hero-titulo">Qualidade das praias</span>
-                  <span class="praias-hero-fonte">CETESB · Dez/2026</span>
-                </div>
-                <div class="praias-hero-stats" id="praias-hero-stats"></div>
-                <div class="praias-hero-foot">
-                  <span id="praias-hero-resumo"></span>
-                  <span class="praias-hero-cta">Ver todas ›</span>
-                </div>
-              </button>
-            </div>
-          </div>
+        <div class="hero-kpi-switch" role="tablist" aria-label="Alternar entre previsão do tempo e qualidade das praias">
+          <button type="button" class="hero-kpi-btn ativo" id="hero-tab-0" role="tab" aria-selected="true" onclick="irSlideHero(0)">
+            <div class="hero-kpi-lbl">Previsão</div>
+            <div class="hero-kpi-val" id="clima-agora">Consultando...</div>
+          </button>
+          <button type="button" class="hero-kpi-btn" id="hero-tab-1" role="tab" aria-selected="false" onclick="irSlideHero(1)">
+            <div class="hero-kpi-lbl">Praias · CETESB</div>
+            <div class="hero-kpi-val" id="praias-kpi-val">—</div>
+          </button>
         </div>
-        <div class="hero-dots" role="tablist" aria-label="Alternar entre previsão do tempo e qualidade das praias">
-          <button type="button" class="hero-dot ativo" id="hero-dot-0" role="tab" aria-selected="true" onclick="irSlideHero(0)">Previsão</button>
-          <button type="button" class="hero-dot" id="hero-dot-1" role="tab" aria-selected="false" onclick="irSlideHero(1)">Praias</button>
+
+        <div class="hero-panel" id="hero-panel-0">
+          <div class="clima-strip" id="clima-strip"></div>
+          <div class="clima-meta">
+            <span class="clima-upd" id="clima-upd-hora">Atualizando...</span>
+            <button class="btn-refresh" onclick="carregarClima()" aria-label="Atualizar previsão" title="Atualizar">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
+          </div>
+          <button type="button" class="btn-hero-expand" id="btn-expand-clima" onclick="toggleExpandClima()">Ver todos os 8 dias ⌄</button>
+        </div>
+
+        <div class="hero-panel hidden" id="hero-panel-1">
+          <div class="praia-lista-box" id="praias-inline-lista"></div>
+          <div class="clima-meta">
+            <span class="clima-upd" id="praias-upd-info">CETESB</span>
+            <a class="praia-cetesb-link" href="https://qualipraia.cetesb.sp.gov.br/qualidade-da-praia/" target="_blank" rel="noopener">CETESB ↗</a>
+          </div>
+          <button type="button" class="btn-hero-expand" id="btn-expand-praias" onclick="toggleExpandPraias()">Ver todas as praias ⌄</button>
         </div>
       </section>
 
@@ -1822,20 +1708,6 @@
     <div class="clima-modal-body" id="clima-modal-body"></div>
   </dialog>
 
-  <!-- MODAL: QUALIDADE DAS PRAIAS -->
-  <dialog id="dialog-praias" class="clima-dialog" closedby="any" aria-labelledby="praias-modal-titulo">
-    <div class="clima-modal-head">
-      <div class="clima-modal-title-wrap">
-        <h1 id="praias-modal-titulo" class="clima-modal-title">Qualidade das praias</h1>
-        <div class="clima-modal-cond">Boletim CETESB · Itanhaém (Dez/2026)</div>
-      </div>
-      <div class="clima-modal-actions">
-        <button type="button" class="btn-x" onclick="fecharModalPraias()" aria-label="Fechar">✕</button>
-      </div>
-    </div>
-    <div class="clima-modal-body" id="praias-modal-body"></div>
-  </dialog>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2093,7 +1965,7 @@
 
       initContador();
       initHeroCarrossel();
-      renderCardPraiasHero();
+      carregarPraias();
       carregarClima();
       renderGaleria();
       renderComodos();
@@ -2197,15 +2069,34 @@
       return v.toFixed(1).replace(".", ",") + " mm";
     }
 
+    function hojeLocalIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function diasRestantesViagem() {
+      const hoje = hojeLocalIso();
+      const restantes = DIAS_VIAGEM.filter(d => d.iso >= hoje);
+      return restantes.length ? restantes : DIAS_VIAGEM;
+    }
+
+    let climaExpandido = false;
+    function toggleExpandClima() {
+      climaExpandido = !climaExpandido;
+      renderClimaStrip(climaDadosMapa);
+    }
+
     function renderClimaStrip(mapaDados) {
-      document.getElementById("clima-strip").innerHTML = DIAS_VIAGEM.map(d => {
+      const dias = diasRestantesViagem();
+      const lista = climaExpandido ? dias : dias.slice(0, 4);
+      document.getElementById("clima-strip").innerHTML = lista.map(d => {
         const info = mapaDados && mapaDados[d.iso];
         if (!info) {
           return `
             <div class="clima-dia indisp" title="Previsão ainda indisponível">
               <span class="c-data">${d.label}</span>
-              <span class="c-main"><span class="c-ic">${iconeClima(null)}</span></span>
-              <span class="c-indisp">Indisp.</span>
+              <span class="c-ic">${iconeClima(null)}</span>
+              <span class="c-indisp">Indisponível</span>
             </div>
           `;
         }
@@ -2216,14 +2107,22 @@
         return `
           <button type="button" class="clima-dia" onclick="abrirModalClima('${d.iso}')" aria-label="${d.full}: ${desc}, ${rainPct}% de chuva, mínima ${minTemp}° e máxima ${maxTemp}°. Ver detalhes hora a hora">
             <span class="c-data">${d.label}</span>
-            <span class="c-main">
-              <span class="c-ic">${iconeClima(info.code, 1)}</span>
-              <span class="c-chuva${rainPct >= 30 ? " alta" : ""}">${ICONE_GOTA}${rainPct}%</span>
-            </span>
-            <span class="c-range"><span class="c-lo">${minTemp}</span><span class="c-sep"> - </span><span class="c-hi">${maxTemp}°</span></span>
+            <span class="c-ic">${iconeClima(info.code, 1)}</span>
+            <span class="c-chuva${rainPct >= 30 ? " alta" : ""}">${ICONE_GOTA}${rainPct}%</span>
+            <span class="c-range"><span class="c-lo">${minTemp}°</span><span class="c-sep"> – </span><span class="c-hi">${maxTemp}°</span></span>
+            <span class="c-chev" aria-hidden="true">›</span>
           </button>
         `;
       }).join("");
+      const btn = document.getElementById("btn-expand-clima");
+      if (btn) {
+        if (dias.length <= 4) {
+          btn.style.display = "none";
+        } else {
+          btn.style.display = "";
+          btn.textContent = climaExpandido ? "Mostrar menos ⌃" : `Ver todos os ${dias.length} dias ⌄`;
+        }
+      }
     }
 
     // Fallbacks modernos para <dialog> (top-layer exit + light dismiss no Safari)
@@ -2265,7 +2164,7 @@
     }
 
     (function initDialogsNativos() {
-      ["dialog-clima", "dialog-praias"].forEach((id) => {
+      ["dialog-clima"].forEach((id) => {
         const dialog = document.getElementById(id);
         if (!dialog) return;
 
@@ -2291,41 +2190,26 @@
       });
     })();
 
-    // ===== CARROSSEL DO HERO (PREVISÃO <-> QUALIDADE DAS PRAIAS) =====
+    // ===== SELETOR DO HERO (PREVISÃO <-> PRAIAS) =====
     let slideHeroAtual = 0;
     function irSlideHero(idx) {
       slideHeroAtual = Math.max(0, Math.min(1, idx));
-      const track = document.getElementById("hero-carousel-track");
-      if (track) track.style.transform = `translateX(-${slideHeroAtual * 100}%)`;
+      climaExpandido = false;
+      praiasExpandido = false;
+      renderClimaStrip(climaDadosMapa);
+      renderListaPraias(praiasDadosAtual, praiasAtualizadoEm);
       [0, 1].forEach((i) => {
-        const dot = document.getElementById("hero-dot-" + i);
-        if (dot) {
-          dot.classList.toggle("ativo", i === slideHeroAtual);
-          dot.setAttribute("aria-selected", i === slideHeroAtual ? "true" : "false");
+        const panel = document.getElementById("hero-panel-" + i);
+        if (panel) panel.classList.toggle("hidden", i !== slideHeroAtual);
+        const tab = document.getElementById("hero-tab-" + i);
+        if (tab) {
+          tab.classList.toggle("ativo", i === slideHeroAtual);
+          tab.setAttribute("aria-selected", i === slideHeroAtual ? "true" : "false");
         }
       });
     }
 
-    function initHeroCarrossel() {
-      const vp = document.getElementById("hero-carousel-viewport");
-      if (!vp || vp.dataset.swipeInit) return;
-      vp.dataset.swipeInit = "1";
-      let startX = 0, startY = 0, ignorar = false;
-      vp.addEventListener("touchstart", (e) => {
-        if (!e.touches.length) return;
-        ignorar = Boolean(e.target.closest(".clima-strip"));
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      }, { passive: true });
-      vp.addEventListener("touchend", (e) => {
-        if (ignorar || !e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          irSlideHero(dx < 0 ? 1 : 0);
-        }
-      }, { passive: true });
-    }
+    function initHeroCarrossel() {}
 
     // ===== QUALIDADE DAS PRAIAS (CETESB - ITANHAÉM) =====
     const BALNEABILIDADE_PRAIAS = [
@@ -2343,95 +2227,60 @@
       { nome: "Balneário Gaivotas", ref: "Av. Flácides Ferreira", propria: false }
     ];
 
-    function renderCardPraiasHero() {
-      const statsEl = document.getElementById("praias-hero-stats");
-      const resumoEl = document.getElementById("praias-hero-resumo");
-      if (!statsEl || !resumoEl) return;
-      const proprias = BALNEABILIDADE_PRAIAS.filter(p => p.propria);
-      const improprias = BALNEABILIDADE_PRAIAS.filter(p => !p.propria);
-      statsEl.innerHTML = `
-        <div class="praia-stat prop">
-          <span class="praia-dot prop"></span>
-          <div>
-            <strong>${proprias.length} Próprias</strong>
-            <span>Liberadas para banho</span>
-          </div>
-        </div>
-        <div class="praia-stat improp">
-          <span class="praia-dot improp"></span>
-          <div>
-            <strong>${improprias.length} Impróprias</strong>
-            <span>Evitar entrar no mar</span>
-          </div>
-        </div>
-      `;
-      resumoEl.textContent = "Próprias: " + proprias.map(p => p.nome.replace("Praia ", "")).slice(0, 3).join(", ") + "…";
+    let praiasDadosAtual = BALNEABILIDADE_PRAIAS;
+    let praiasAtualizadoEm = null;
+    let praiasExpandido = false;
+
+    function toggleExpandPraias() {
+      praiasExpandido = !praiasExpandido;
+      renderListaPraias(praiasDadosAtual, praiasAtualizadoEm);
     }
 
-    function abrirModalPraias() {
-      const proprias = BALNEABILIDADE_PRAIAS.filter(p => p.propria);
-      const improprias = BALNEABILIDADE_PRAIAS.filter(p => !p.propria);
-      const renderLista = (lista) => lista.map(p => `
+    function renderListaPraias(lista, atualizadoEm) {
+      praiasDadosAtual = lista;
+      praiasAtualizadoEm = atualizadoEm;
+      const listaEl = document.getElementById("praias-inline-lista");
+      const updEl = document.getElementById("praias-upd-info");
+      const kpiEl = document.getElementById("praias-kpi-val");
+      const btnEl = document.getElementById("btn-expand-praias");
+      if (!listaEl) return;
+
+      const proprias = lista.filter(p => p.propria).length;
+      if (kpiEl) {
+        kpiEl.innerHTML = `<span style="color:#4ADE80">${proprias}</span> / ${lista.length} próprias`;
+      }
+
+      const exibir = praiasExpandido ? lista : lista.slice(0, 4);
+      listaEl.innerHTML = exibir.map(p => `
         <div class="praia-item">
-          <div class="praia-item-esq">
-            <span class="praia-dot ${p.propria ? "prop" : "improp"}"></span>
-            <div>
-              <div class="praia-item-nome">${p.nome}</div>
-              <div class="praia-item-ref">${p.ref}</div>
-            </div>
-          </div>
+          <div class="praia-item-nome">${p.nome}</div>
           <span class="praia-badge ${p.propria ? "prop" : "improp"}">${p.propria ? "Própria" : "Imprópria"}</span>
         </div>
       `).join("");
 
-      const body = document.getElementById("praias-modal-body");
-      body.innerHTML = `
-        <div class="praias-hero-stats" style="margin-bottom:14px;">
-          <div class="praia-stat prop">
-            <span class="praia-dot prop"></span>
-            <div>
-              <strong>${proprias.length} Próprias</strong>
-              <span>Bandeira verde</span>
-            </div>
-          </div>
-          <div class="praia-stat improp">
-            <span class="praia-dot improp"></span>
-            <div>
-              <strong>${improprias.length} Impróprias</strong>
-              <span>Bandeira vermelha</span>
-            </div>
-          </div>
-        </div>
-
-        <h2 class="clima-sec-titulo" style="color:#4ADE80;">Próprias para banho (${proprias.length})</h2>
-        <div class="praia-lista-box">${renderLista(proprias)}</div>
-
-        <h2 class="clima-sec-titulo" style="color:#FB7185;">Impróprias para banho (${improprias.length})</h2>
-        <div class="praia-lista-box">${renderLista(improprias)}</div>
-
-        <div class="praia-dica">
-          <strong>Dica:</strong> após chuvas fortes, a CETESB recomenda evitar o banho de mar por 24 a 48 horas e observar sempre a bandeira no ponto da praia.
-        </div>
-
-        <a class="btn-cetesb" href="https://qualipraia.cetesb.sp.gov.br/qualidade-da-praia/" target="_blank" rel="noopener">
-          Consultar boletim ao vivo na CETESB ↗
-        </a>
-      `;
-      body.scrollTop = 0;
-
-      const dialog = document.getElementById("dialog-praias");
-      dialog.removeAttribute("data-closing");
-      if (!dialog.open) dialog.showModal();
+      if (updEl) {
+        updEl.textContent = atualizadoEm ? `CETESB · ${atualizadoEm}` : "CETESB";
+      }
+      if (btnEl) {
+        btnEl.textContent = praiasExpandido ? "Mostrar menos ⌃" : `Ver todas as ${lista.length} praias ⌄`;
+      }
     }
 
-    function fecharModalPraias() {
-      const dialog = document.getElementById("dialog-praias");
-      closeTopLayer(dialog);
+    function carregarPraias() {
+      renderListaPraias(BALNEABILIDADE_PRAIAS, null);
+      fetch(`praias.json?_t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && Array.isArray(data.praias) && data.praias.length) {
+            renderListaPraias(data.praias, data.atualizadoEm || null);
+          }
+        })
+        .catch(() => {});
     }
 
     function diasDisponiveisClima() {
       if (!climaDadosMapa) return [];
-      return DIAS_VIAGEM.filter(d => Boolean(climaDadosMapa[d.iso]));
+      return diasRestantesViagem().filter(d => Boolean(climaDadosMapa[d.iso]));
     }
 
     function renderModalClima(iso) {
@@ -2472,21 +2321,15 @@
             const ehAgora = iso === hojeIso && hh === horaAgora;
             const hRain = h.rain !== null && h.rain !== undefined ? Math.round(h.rain) : null;
             const hTemp = typeof h.temp === "number" ? `${Math.round(h.temp)}°` : "—";
-            const detPartes = [];
-            if (typeof h.sens === "number") detPartes.push(`Sens. ${Math.round(h.sens)}°`);
-            if (typeof h.wind === "number") detPartes.push(`Vento ${Math.round(h.wind)} km/h`);
-            if (typeof h.hum === "number") detPartes.push(`Umid. ${Math.round(h.hum)}%`);
             return `
               <div class="clima-hora-row${ehAgora ? " agora" : ""}">
                 <span class="clima-h-hora">${hh}h</span>
                 <span class="clima-h-ic">${iconeClima(h.code, h.isDay)}</span>
                 <div class="clima-h-info">
                   <div class="clima-h-cond">${descricaoClima(h.code)}</div>
-                  <div class="clima-h-det">${detPartes.join(" · ")}</div>
                 </div>
                 <div class="clima-h-chuva${hRain !== null && hRain >= 30 ? " alta" : ""}">
                   <span class="clima-h-chuva-top">${ICONE_GOTA}${hRain !== null ? hRain + "%" : "—"}</span>
-                  ${typeof h.precip === "number" && h.precip >= 0.1 ? `<span class="clima-h-chuva-mm">${fmtMm(h.precip)}</span>` : ""}
                 </div>
                 <span class="clima-h-temp">${hTemp}</span>
               </div>
@@ -2496,44 +2339,37 @@
 
       const body = document.getElementById("clima-modal-body");
       body.innerHTML = `
-        <div class="clima-resumo-hero">
-          <div class="clima-resumo-esq">
-            <div class="clima-resumo-ic">${iconeClima(info.code, 1)}</div>
-            <div>
-              <div class="clima-resumo-temps"><span class="c-lo">${minTemp}</span><span class="c-sep"> - </span><span>${maxTemp}°</span></div>
-              <div class="clima-resumo-sub">${sensTxt}</div>
+        <div class="clima-resumo-card">
+          <div class="clima-resumo-top">
+            <div class="clima-resumo-esq">
+              <div class="clima-resumo-ic">${iconeClima(info.code, 1)}</div>
+              <div>
+                <div class="clima-resumo-temps"><span class="c-lo">${minTemp}°</span><span class="c-sep"> – </span><span>${maxTemp}°</span></div>
+                <div class="clima-resumo-sub">${sensTxt}</div>
+              </div>
+            </div>
+            <div class="clima-resumo-chuva">
+              <strong>${ICONE_GOTA}${rainPct}%</strong>
+              <span>${precipTxt}</span>
             </div>
           </div>
-          <div class="clima-resumo-chuva">
-            <strong>${ICONE_GOTA}${rainPct}%</strong>
-            <span>${precipTxt}</span>
+          <div class="clima-resumo-extras">
+            <div class="clima-extra-item">
+              <div class="clima-extra-lbl">Vento</div>
+              <div class="clima-extra-val">${ventoVal}</div>
+            </div>
+            <div class="clima-extra-item">
+              <div class="clima-extra-lbl">UV</div>
+              <div class="clima-extra-val">${uvVal} <span style="color:${uvInfo.cor};font-weight:600;">${uvInfo.txt}</span></div>
+            </div>
+            <div class="clima-extra-item">
+              <div class="clima-extra-lbl">Sol</div>
+              <div class="clima-extra-val">${solVal}</div>
+            </div>
           </div>
         </div>
 
-        <div class="clima-metricas">
-          <div class="clima-metrica">
-            <div class="clima-metrica-lbl">Chuva no dia</div>
-            <div class="clima-metrica-val">${rainPct}% · ${fmtMm(info.precipSum)}</div>
-            <div class="clima-metrica-sub">Probabilidade máx. e volume</div>
-          </div>
-          <div class="clima-metrica">
-            <div class="clima-metrica-lbl">Vento máx.</div>
-            <div class="clima-metrica-val">${ventoVal}</div>
-            <div class="clima-metrica-sub">Rajada média prevista</div>
-          </div>
-          <div class="clima-metrica">
-            <div class="clima-metrica-lbl">Índice UV</div>
-            <div class="clima-metrica-val">${uvVal} <span style="font-size:12px;color:${uvInfo.cor};">· ${uvInfo.txt}</span></div>
-            <div class="clima-metrica-sub">Máxima do dia</div>
-          </div>
-          <div class="clima-metrica">
-            <div class="clima-metrica-lbl">Sol</div>
-            <div class="clima-metrica-val">${solVal}</div>
-            <div class="clima-metrica-sub">Nascer e pôr do sol</div>
-          </div>
-        </div>
-
-        <h2 class="clima-sec-titulo">Previsão hora a hora</h2>
+        <h2 class="clima-sec-titulo">Hora a hora</h2>
         <div class="clima-horas">${horasHtml}</div>
       `;
       body.scrollTop = 0;
@@ -2573,9 +2409,9 @@
         .then(data => {
           if (!data) throw new Error("sem dados");
           if (data.current && typeof data.current.temperature_2m === "number") {
-            agoraEl.innerHTML = `${iconeClima(data.current.weather_code, data.current.is_day ?? 1)} <span>Agora em Itanhaém: ${Math.round(data.current.temperature_2m)}°</span>`;
+            agoraEl.innerHTML = `${iconeClima(data.current.weather_code, data.current.is_day ?? 1)} <span>${Math.round(data.current.temperature_2m)}° agora</span>`;
           } else {
-            agoraEl.textContent = "Previsão de Itanhaém";
+            agoraEl.textContent = "Itanhaém";
           }
           const now = new Date();
           const hh = String(now.getHours()).padStart(2, "0");
