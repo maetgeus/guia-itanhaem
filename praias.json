@@ -1,18 +1,66 @@
 {
-  "atualizadoEm": "22/12/2026 17:15",
+  "atualizadoEm": "22/12/2026 22:08",
   "fonte": "CETESB",
   "praias": [
-    { "nome": "Suarão (AFPESP)", "ref": "Av. Monteiro Lobato, 4215", "propria": true },
-    { "nome": "Praia dos Pescadores", "ref": "Próximo à Praça dos Pescadores", "propria": true },
-    { "nome": "Praia do Sonho", "ref": "Av. Vicente de Carvalho", "propria": true },
-    { "nome": "Estância Balneária", "ref": "Av. Cabuçu", "propria": true },
-    { "nome": "Campos Elíseos", "ref": "Av. Monteiro Lobato, 8827", "propria": false },
-    { "nome": "Jardim Suarão", "ref": "Av. Monteiro Lobato, 5500", "propria": false },
-    { "nome": "Parque Balneário", "ref": "Av. Presidente Vargas", "propria": false },
-    { "nome": "Centro", "ref": "Av. Rui Barbosa · Foz do Rio Itanhaém", "propria": false },
-    { "nome": "Jardim Cibratel", "ref": "Av. Governador Mário Covas Jr.", "propria": false },
-    { "nome": "Jardim São Fernando", "ref": "Av. Governador Mário Covas Jr.", "propria": false },
-    { "nome": "Balneário Jardim Regina", "ref": "Av. Governador Mário Covas Jr.", "propria": false },
-    { "nome": "Balneário Gaivotas", "ref": "Av. Flácides Ferreira", "propria": false }
+    {
+      "nome": "Suarão (AFPESP)",
+      "ref": "Av. Monteiro Lobato, 4215",
+      "propria": true
+    },
+    {
+      "nome": "Praia dos Pescadores",
+      "ref": "Próximo à Praça dos Pescadores",
+      "propria": true
+    },
+    {
+      "nome": "Praia do Sonho",
+      "ref": "Av. Vicente de Carvalho",
+      "propria": true
+    },
+    {
+      "nome": "Estância Balneária",
+      "ref": "Av. Cabuçu",
+      "propria": true
+    },
+    {
+      "nome": "Campos Elíseos",
+      "ref": "Av. Monteiro Lobato, 8827",
+      "propria": false
+    },
+    {
+      "nome": "Jardim Suarão",
+      "ref": "Av. Monteiro Lobato, 5500",
+      "propria": false
+    },
+    {
+      "nome": "Parque Balneário",
+      "ref": "Av. Presidente Vargas",
+      "propria": false
+    },
+    {
+      "nome": "Centro",
+      "ref": "Av. Rui Barbosa · Foz do Rio Itanhaém",
+      "propria": false
+    },
+    {
+      "nome": "Jardim Cibratel",
+      "ref": "Av. Governador Mário Covas Jr.",
+      "propria": false
+    },
+    {
+      "nome": "Jardim São Fernando",
+      "ref": "Av. Governador Mário Covas Jr.",
+      "propria": false
+    },
+    {
+      "nome": "Balneário Jardim Regina",
+      "ref": "Av. Governador Mário Covas Jr.",
+      "propria": false
+    },
+    {
+      "nome": "Balneário Gaivotas",
+      "ref": "Av. Flácides Ferreira",
+      "propria": false
+    }
   ]
 }
