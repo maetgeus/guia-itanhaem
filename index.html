@@ -3,31 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0B1117">
+  <meta name="theme-color" content="#081221">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Itanhaém">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Itanhaém 2026/2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
-    :root {
-      --bg: #0B1117;
-      --card: #131B24;
-      --elev: #1B2531;
-      --borda: rgba(255, 255, 255, 0.08);
-      --borda-forte: rgba(255, 255, 255, 0.14);
-      --texto: #F1F5F9;
-      --texto-2: #94A3B8;
-      --texto-3: #64748B;
-      --acento: #38BDF8;
-      --acento-bg: rgba(56, 189, 248, 0.14);
-      --oceano-1: #0F354C;
-      --oceano-2: #164E6E;
-      --volta-1: #114B3E;
-      --volta-2: #196B59;
-      --radius: 20px;
+    :root,
+    html[data-theme="yacht"] {
+      --bg: #081221;
+      --card: #0F1D32;
+      --elev: #152742;
+      --borda: rgba(212, 175, 106, 0.2);
+      --borda-forte: rgba(212, 175, 106, 0.34);
+      --texto: #F7F3EA;
+      --texto-2: #A0B1C9;
+      --texto-3: #6C7F9C;
+      --acento: #E06D44;
+      --acento-bg: rgba(224, 109, 68, 0.16);
+      --oceano-1: #132540;
+      --oceano-2: #1D375E;
+      --volta-1: #133B34;
+      --volta-2: #1B5449;
+      --radius: 18px;
       --nav-h: 68px;
+      --head-font: "Fraunces", Georgia, serif;
+      --card-shadow: none;
+    }
+
+    html[data-theme="swiss"] {
+      --bg: #0A0A0B;
+      --card: #121214;
+      --elev: #1B1B1F;
+      --borda: #2A2A30;
+      --borda-forte: #3E3E47;
+      --texto: #FAFAFA;
+      --texto-2: #A1A1AA;
+      --texto-3: #71717A;
+      --acento: #FF4D3D;
+      --acento-bg: rgba(255, 77, 61, 0.15);
+      --oceano-1: #18181B;
+      --oceano-2: #27272A;
+      --volta-1: #18181B;
+      --volta-2: #27272A;
+      --radius: 5px;
+      --head-font: "Space Grotesk", sans-serif;
+      --card-shadow: none;
+    }
+
+    html[data-theme="brutal"] {
+      --bg: #111218;
+      --card: #1A1C26;
+      --elev: #232634;
+      --borda: #35394B;
+      --borda-forte: #4B516A;
+      --texto: #FFFDF7;
+      --texto-2: #A6ADBF;
+      --texto-3: #777F96;
+      --acento: #FFD84D;
+      --acento-bg: rgba(255, 216, 77, 0.16);
+      --oceano-1: #1E202C;
+      --oceano-2: #2B2F42;
+      --volta-1: #14332F;
+      --volta-2: #1D4A44;
+      --radius: 12px;
+      --head-font: "Space Grotesk", sans-serif;
+      --card-shadow: 4px 4px 0 #000000;
+    }
+
+    html[data-theme="brutal"] .hero,
+    html[data-theme="brutal"] .card,
+    html[data-theme="brutal"] .lugar-card {
+      border-width: 2px;
+      box-shadow: var(--card-shadow);
+    }
+
+    html[data-theme="swiss"] .hero,
+    html[data-theme="swiss"] .card,
+    html[data-theme="swiss"] .lugar-card,
+    html[data-theme="swiss"] .clima-strip,
+    html[data-theme="swiss"] .praia-lista-box,
+    html[data-theme="swiss"] .hero-kpi-btn {
+      border-radius: 5px;
+    }
+
+    html[data-theme="yacht"] .hero {
+      background: linear-gradient(165deg, #132540 0%, #0D1A2E 100%);
+    }
+    html[data-theme="swiss"] .hero {
+      background: #121214;
+    }
+    html[data-theme="brutal"] .hero {
+      background: #1E202C;
     }
 
     * {
@@ -48,7 +122,7 @@
     }
 
     h1, h2, h3 {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--head-font, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
       margin: 0;
       letter-spacing: -0.025em;
     }
@@ -1290,7 +1364,59 @@
       border-top: 1px solid var(--borda);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
     }
-    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+
+    /* ===== SELETOR DE TEMA & SATÉLITE NO MAPA ===== */
+    .btn-satelite {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 500;
+      background: rgba(12, 18, 28, 0.9);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .btn-satelite.ativo {
+      background: var(--acento);
+      color: #081221;
+      border-color: transparent;
+    }
+    .tema-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tema-opt {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--borda);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      color: var(--texto);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tema-opt.ativo {
+      border-color: var(--acento);
+      background: var(--acento-bg);
+    }
+    .tema-opt strong { display: block; font-size: 14px; }
+    .tema-opt span { display: block; font-size: 12px; color: var(--texto-2); margin-top: 2px; }
+    .tema-swatches { display: flex; gap: 5px; flex-shrink: 0; }
+    .tema-swatch { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.3); }
     .nav-btn {
       background: transparent;
       border: none;
@@ -1576,6 +1702,7 @@
 
       <div id="explorar-mapa-wrap">
         <div id="mapa-canvas"></div>
+        <button type="button" class="btn-satelite" id="btn-satelite" onclick="toggleSateliteMapa()">Satélite</button>
         <button class="btn-centralizar" onclick="centralizarCasa()" aria-label="Centralizar na casa">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
         </button>
@@ -1623,8 +1750,66 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>Mala</span>
       </button>
+      <button class="nav-btn" id="btn-config-tema" onclick="abrirModalTema()" aria-label="Escolher tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Tema</span>
+      </button>
     </div>
   </nav>
+
+  <!-- MODAL: ESCOLHER TEMA -->
+  <dialog id="dialog-tema" class="clima-dialog" closedby="any" aria-labelledby="tema-modal-titulo">
+    <div class="clima-modal-head">
+      <div class="clima-modal-title-wrap">
+        <h1 id="tema-modal-titulo" class="clima-modal-title">Estilo do aplicativo</h1>
+        <div class="clima-modal-cond">Escolha o visual salvo neste aparelho</div>
+      </div>
+      <div class="clima-modal-actions">
+        <button type="button" class="btn-x" onclick="fecharModalTema()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="clima-modal-body">
+      <div class="tema-lista" id="tema-lista">
+        <button type="button" class="tema-opt" data-tema="yacht" onclick="aplicarTema('yacht')">
+          <div>
+            <strong>Yacht Club Editorial</strong>
+            <span>Azul-marinho profundo, terracota e dourado</span>
+          </div>
+          <div class="tema-swatches">
+            <span class="tema-swatch" style="background:#081221"></span>
+            <span class="tema-swatch" style="background:#E06D44"></span>
+            <span class="tema-swatch" style="background:#D4AF6A"></span>
+          </div>
+        </button>
+        <button type="button" class="tema-opt" data-tema="swiss" onclick="aplicarTema('swiss')">
+          <div>
+            <strong>Swiss Utility Dark</strong>
+            <span>Preto carbono, cantos retos e vermelho sinal</span>
+          </div>
+          <div class="tema-swatches">
+            <span class="tema-swatch" style="background:#0A0A0B"></span>
+            <span class="tema-swatch" style="background:#FF4D3D"></span>
+            <span class="tema-swatch" style="background:#FAFAFA"></span>
+          </div>
+        </button>
+        <button type="button" class="tema-opt" data-tema="brutal" onclick="aplicarTema('brutal')">
+          <div>
+            <strong>Neo-Brutalist Summer</strong>
+            <span>Bordas marcadas, sombra dura e amarelo solar</span>
+          </div>
+          <div class="tema-swatches">
+            <span class="tema-swatch" style="background:#111218"></span>
+            <span class="tema-swatch" style="background:#FFD84D"></span>
+            <span class="tema-swatch" style="background:#2DD4BF"></span>
+          </div>
+        </button>
+      </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--borda);">
+        <button type="button" class="btn-hero-expand" id="btn-instalar-pwa" onclick="instalarApp()" style="margin-top:0;">Instalar como aplicativo</button>
+        <div id="pwa-dica" style="font-size:12px;color:var(--texto-2);margin-top:8px;line-height:1.45;display:none;"></div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- OVERLAY: FOTO EM TELA CHEIA -->
   <div class="overlay" id="overlay-foto" role="dialog" aria-modal="true">
@@ -2163,8 +2348,71 @@
       element.close();
     }
 
+    // ===== TEMA SALVO (YACHT / SWISS / BRUTAL) =====
+    const TEMA_META_COR = { yacht: "#081221", swiss: "#0A0A0B", brutal: "#111218" };
+    function aplicarTema(tema, silencioso) {
+      const t = TEMA_META_COR[tema] ? tema : "yacht";
+      document.documentElement.setAttribute("data-theme", t);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", TEMA_META_COR[t]);
+      try { localStorage.setItem("guia_itanhaem_tema", t); } catch (e) {}
+      document.querySelectorAll(".tema-opt").forEach(btn => {
+        btn.classList.toggle("ativo", btn.dataset.tema === t);
+      });
+      if (!silencioso) fecharModalTema();
+    }
+    function abrirModalTema() {
+      const atual = document.documentElement.getAttribute("data-theme") || "yacht";
+      document.querySelectorAll(".tema-opt").forEach(btn => {
+        btn.classList.toggle("ativo", btn.dataset.tema === atual);
+      });
+      const dialog = document.getElementById("dialog-tema");
+      dialog.removeAttribute("data-closing");
+      if (!dialog.open) dialog.showModal();
+    }
+    function fecharModalTema() {
+      closeTopLayer(document.getElementById("dialog-tema"));
+    }
+    (function initTemaSalvo() {
+      let salvo = "yacht";
+      try { salvo = localStorage.getItem("guia_itanhaem_tema") || "yacht"; } catch (e) {}
+      aplicarTema(salvo, true);
+    })();
+
+    // ===== PWA: INSTALAÇÃO (ANDROID + IPHONE) =====
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+    function instalarApp() {
+      const dica = document.getElementById("pwa-dica");
+      const emStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (emStandalone) {
+        if (dica) { dica.style.display = "block"; dica.textContent = "O guia já está instalado como aplicativo neste aparelho."; }
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (dica) {
+        dica.style.display = "block";
+        dica.innerHTML = isIOS
+          ? 'No <strong>iPhone (Safari)</strong>: toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima) e escolha <strong>"Adicionar à Tela de Início"</strong>.'
+          : 'No navegador, abra o menu (<strong>⋮</strong>) e toque em <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.';
+      }
+    }
+
     (function initDialogsNativos() {
-      ["dialog-clima"].forEach((id) => {
+      ["dialog-clima", "dialog-tema"].forEach((id) => {
         const dialog = document.getElementById(id);
         if (!dialog) return;
 
@@ -2956,6 +3204,24 @@
       }).join("");
     }
 
+    let camadaOsmMapa = null;
+    let camadaSatMapa = null;
+    let mapaSatAtivo = false;
+
+    function toggleSateliteMapa() {
+      if (!mapa || !camadaOsmMapa || !camadaSatMapa) return;
+      mapaSatAtivo = !mapaSatAtivo;
+      const btn = document.getElementById("btn-satelite");
+      if (btn) btn.classList.toggle("ativo", mapaSatAtivo);
+      if (mapaSatAtivo) {
+        mapa.removeLayer(camadaOsmMapa);
+        camadaSatMapa.addTo(mapa);
+      } else {
+        mapa.removeLayer(camadaSatMapa);
+        camadaOsmMapa.addTo(mapa);
+      }
+    }
+
     function iniciarMapa() {
       if (mapa) {
         setTimeout(() => mapa.invalidateSize(), 80);
@@ -2965,14 +3231,14 @@
         document.getElementById("mapa-canvas").innerHTML = '<div class="vazio">Conecte à internet para ver o mapa.</div>';
         return;
       }
-      mapa = L.map("mapa-canvas", { zoomControl: false, tap: true }).setView([CASA_LOC.lat, CASA_LOC.lng], 13);
+      mapa = L.map("mapa-canvas", { zoomControl: false, tap: true }).setView([CASA_LOC.lat, CASA_LOC.lng], 14);
 
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-        maxNativeZoom: 16, maxZoom: 18, attribution: "Tiles &copy; Esri"
+      camadaOsmMapa = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "&copy; OpenStreetMap"
       }).addTo(mapa);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
-        maxNativeZoom: 16, maxZoom: 18
-      }).addTo(mapa);
+      camadaSatMapa = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19, attribution: "Tiles &copy; Esri"
+      });
 
       const iconCasa = L.divIcon({
         className: "",
@@ -3028,7 +3294,11 @@
 
     function abrirCardMapa(l) {
       mapaCardAtual = l;
-      const distTxt = l.ehCasa ? "" : formatarDistancia(calcDistKm(CASA_LOC.lat, CASA_LOC.lng, l.lat, l.lng));
+      const distKmVal = l.ehCasa ? null : calcDistKm(CASA_LOC.lat, CASA_LOC.lng, l.lat, l.lng);
+      const distTxt = distKmVal !== null ? formatarDistancia(distKmVal) : "";
+      const tempoTxt = distKmVal !== null
+        ? `~${Math.max(1, Math.round((distKmVal * 1.25) / 4.8 * 60))} min a pé · ~${Math.max(1, Math.round((distKmVal * 1.25) / 35 * 60))} min de carro`
+        : "";
       const salvo = !l.ehCasa && favoritos.includes(l.id);
       const favBtn = l.ehCasa ? "" : `
         <button class="btn-fav ${salvo ? "salvo" : ""}" style="width:32px;height:32px;border-radius:10px;" onclick="toggleFav('${l.id}')" aria-label="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}" aria-pressed="${salvo}" title="${salvo ? "Remover dos favoritos" : "Adicionar aos favoritos"}">
@@ -3045,6 +3315,7 @@
             </div>
             <h3 style="font-size:16.5px;">${l.nome}</h3>
             ${l.info ? `<div style="font-size:12.8px;color:var(--texto-2);margin-top:3px;">${l.info}</div>` : ""}
+            ${tempoTxt ? `<div style="font-size:11.8px;color:var(--acento);font-weight:700;margin-top:4px;">${tempoTxt}</div>` : ""}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             ${favBtn}
