@@ -3865,9 +3865,8 @@
       mvModo = m;
       mvAbertoId = null;
       mvSorteadoId = null;
-      mvFiltrarPorMapa = false;
       document.querySelectorAll("#mv-seg-bar .mv-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-      renderExplorar(true);
+      renderExplorar(false);
     }
 
     function toggleSoFavExplorar() {
