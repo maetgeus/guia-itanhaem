@@ -1797,6 +1797,19 @@
       padding: 0;
     }
     .modal-foot { display: flex; gap: 8px; margin-top: 16px; }
+    .modal-erro {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #FDA4AF;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .modal-erro.visivel { display: block; }
     .btn-prim-full {
       flex: 1;
       min-height: 44px;
@@ -2442,6 +2455,7 @@
         <div id="gasto-splits-wrap"></div>
         <div class="split-status" id="gasto-split-status"></div>
       </div>
+      <div class="modal-erro" id="gasto-erro" role="alert"></div>
       <div class="modal-foot">
         <button type="button" class="btn-del-gasto" id="btn-excluir-gasto" style="display:none;" onclick="excluirGasto()">Excluir</button>
         <button type="submit" class="btn-prim-full" id="btn-salvar-gasto">Salvar</button>
@@ -2465,6 +2479,7 @@
         <label class="campo-lbl" for="pix-input">Chave Pix</label>
         <input class="campo-inp" id="pix-input" type="text" placeholder="CPF, e-mail, celular ou aleatória" autocomplete="off">
       </div>
+      <div class="modal-erro" id="pix-erro" role="alert"></div>
       <div class="modal-foot">
         <button type="button" class="btn-mini" onclick="fecharModalPix()">Agora não</button>
         <button type="submit" class="btn-prim-full" id="btn-salvar-pix">Salvar</button>
@@ -4300,10 +4315,18 @@
       copiar(p.pix_key, `Pix de ${p.name} copiado!`);
     }
 
+    function mostrarErroModal(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("visivel", Boolean(msg));
+    }
+
     function abrirModalPix() {
       const meu = perfilPorId(MEU_PERFIL_ID);
       document.getElementById("pix-modal-titulo").textContent = "Olá, " + meu.name;
       document.getElementById("pix-input").value = meu.pix_key || "";
+      mostrarErroModal("pix-erro", "");
       const dialog = document.getElementById("dialog-pix");
       dialog.removeAttribute("data-closing");
       if (!dialog.open) dialog.showModal();
@@ -4333,7 +4356,7 @@
         fecharModalPix();
         toast(val ? "Chave Pix salva!" : "Chave Pix removida");
       } catch (err) {
-        toast("Erro ao salvar Pix");
+        mostrarErroModal("pix-erro", "Sem conexão no momento. Tente salvar novamente.");
       } finally {
         btn.disabled = false;
       }
@@ -4412,6 +4435,7 @@
       });
 
       renderFormGasto();
+      mostrarErroModal("gasto-erro", "");
       const dialog = document.getElementById("dialog-gasto");
       dialog.removeAttribute("data-closing");
       if (!dialog.open) dialog.showModal();
@@ -4545,6 +4569,7 @@
     }
 
     function atualizarPreviewGasto() {
+      mostrarErroModal("gasto-erro", "");
       const totalCents = parseReaisParaCentavos(document.getElementById("gasto-valor").value);
       const spRes = calcularSplitsDoForm(totalCents);
       const pyRes = calcularPayersDoForm(totalCents);
@@ -4622,14 +4647,16 @@
 
     async function salvarGasto(e) {
       e.preventDefault();
-      if (!sbClient) { toast("Sem conexão"); return; }
+      mostrarErroModal("gasto-erro", "");
+      if (!sbClient) { mostrarErroModal("gasto-erro", "Sem conexão no momento. Tente novamente."); return; }
       const desc = (document.getElementById("gasto-desc").value || "").trim();
       const totalCents = parseReaisParaCentavos(document.getElementById("gasto-valor").value);
       const pyRes = calcularPayersDoForm(totalCents);
       const spRes = calcularSplitsDoForm(totalCents);
-      if (!desc) { toast("Informe a descrição"); return; }
-      if (!pyRes.ok) { toast("Confira os valores de quem pagou"); return; }
-      if (!spRes.ok) { toast(spRes.msg || "Confira a divisão"); return; }
+      if (!desc) { mostrarErroModal("gasto-erro", "Digite o que foi comprado."); return; }
+      if (totalCents <= 0) { mostrarErroModal("gasto-erro", "Digite um valor maior que R$ 0,00."); return; }
+      if (!pyRes.ok) { mostrarErroModal("gasto-erro", "A soma de quem pagou não bate com o valor total."); return; }
+      if (!spRes.ok) { mostrarErroModal("gasto-erro", spRes.msg || "Confira a divisão antes de salvar."); return; }
 
       const btn = document.getElementById("btn-salvar-gasto");
       btn.disabled = true;
@@ -4683,7 +4710,7 @@
         await carregarDadosGastos(false);
       } catch (err) {
         console.error(err);
-        toast("Erro ao salvar despesa");
+        mostrarErroModal("gasto-erro", "Sem conexão no momento. Tente salvar novamente.");
       } finally {
         btn.disabled = false;
       }
