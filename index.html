@@ -1582,13 +1582,15 @@
     .saldo-pix-btn {
       background: transparent;
       border: none;
-      padding: 0;
+      padding: 6px 8px;
+      margin-left: -8px;
+      min-height: 36px;
       color: var(--texto-3);
       font-family: inherit;
       font-size: 11.5px;
       cursor: pointer;
-      display: block;
-      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
     }
     .saldo-pix-btn.tem { color: var(--acento); }
     .saldo-num {
@@ -3999,6 +4001,7 @@
     let pixPromptFeito = false;
 
     let gastoEditId = null;
+    let gastoIdemKey = null;
     let gastoCatAtual = "mercado";
     let gastoMultiPag = false;
     let gastoPagadorUnico = "matheus";
@@ -4368,6 +4371,7 @@
 
     function abrirModalGasto(expenseId) {
       gastoEditId = expenseId || null;
+      gastoIdemKey = expenseId ? null : (crypto.randomUUID ? crypto.randomUUID() : ("idem-" + Date.now() + "-" + Math.random().toString(36).slice(2)));
       const exp = expenseId ? despesasGrupo.find(x => x.id === expenseId) : null;
       document.getElementById("gasto-modal-titulo").textContent = exp ? "Editar despesa" : "Nova despesa";
       document.getElementById("btn-excluir-gasto").style.display = exp ? "block" : "none";
@@ -4655,11 +4659,19 @@
               category: gastoCatAtual,
               split_type: gastoTipoDiv,
               is_settlement: false,
-              created_by: MEU_PERFIL_ID
+              created_by: MEU_PERFIL_ID,
+              idempotency_key: gastoIdemKey
             })
             .select()
             .single();
-          if (error) throw error;
+          if (error) {
+            if (error.code === "23505") {
+              fecharModalGasto();
+              await carregarDadosGastos(false);
+              return;
+            }
+            throw error;
+          }
           expId = exp.id;
         }
         await Promise.all([
