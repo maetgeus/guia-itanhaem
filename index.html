@@ -4041,8 +4041,8 @@
       }
       mapa = L.map("mapa-canvas", { zoomControl: false, tap: true }).setView([CASA_LOC.lat, CASA_LOC.lng], 13);
 
-      camadaOsmMapa = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 19, subdomains: "abcd", attribution: "&copy; CARTO"
+      camadaOsmMapa = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "&copy; OpenStreetMap"
       }).addTo(mapa);
       camadaSatMapa = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19, attribution: "Tiles &copy; Esri"
