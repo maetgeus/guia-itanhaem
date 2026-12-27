@@ -3895,12 +3895,19 @@
       renderExplorar(false);
     }
 
-    function abrirLugarExplorar(id) {
-      mvAbertoId = mvAbertoId === id ? null : id;
+    function abrirLugarExplorar(id, doMapa = false) {
+      mvAbertoId = (!doMapa && mvAbertoId === id) ? null : id;
       if (mvAbertoId !== mvSorteadoId) mvSorteadoId = null;
       const l = LUGARES.find(x => x.id === id);
+      if (doMapa && mvSheetState === 0) setMvSheet(1);
       if (l && mapa && mvAbertoId) mapa.flyTo([l.lat - 0.0025, l.lng], 15, { duration: 0.45 });
       renderExplorar(false);
+      if (doMapa && mvAbertoId) {
+        setTimeout(() => {
+          const el = document.getElementById("mv-card-" + id);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 140);
+      }
     }
 
     function sortearLugarExplorar() {
@@ -4003,7 +4010,7 @@
           const cor = mvAbertoId === l.id ? "#FBBF24" : favoritos.includes(l.id) ? "#F43F5E" : (COR_CAT[l.cat] || "#38BDF8");
           L.circleMarker([l.lat, l.lng], { radius: mvAbertoId === l.id ? 9 : 6, color: "#fff", weight: 1.5, fillColor: cor, fillOpacity: 0.95 })
             .addTo(camadaPins)
-            .on("click", () => abrirLugarExplorar(l.id));
+            .on("click", () => abrirLugarExplorar(l.id, true));
         });
         if (ajustarZoom && mapa && todosDaAba.length) {
           const pts = [[CASA_LOC.lat, CASA_LOC.lng], ...todosDaAba.map(l => [l.lat, l.lng])];
