@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root,
     html[data-theme="yacht"] {
@@ -1364,7 +1365,445 @@
       border-top: 1px solid var(--borda);
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
     }
-    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+
+    /* ===== GASTOS (SPLITWISE) ===== */
+    .gastos-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 2px 0 12px;
+    }
+    .gastos-head h1 { font-size: 24px; }
+    .gastos-head-acoes { display: flex; align-items: center; gap: 7px; }
+    .btn-pix-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--elev);
+      border: 1px solid var(--borda-forte);
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-pix-pill .dot-pix { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+    .btn-pix-pill.sem-pix .dot-pix { background: #FACC15; }
+    .btn-novo-gasto {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--texto);
+      color: #0B1117;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gastos-resumo {
+      background: linear-gradient(160deg, var(--card) 0%, var(--bg) 100%);
+      border: 1px solid var(--borda-forte);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .gastos-resumo-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gastos-saldo-lbl { font-size: 12px; font-weight: 600; color: var(--texto-2); }
+    .gastos-saldo-val {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .gastos-saldo-val.pos { color: #4ADE80; }
+    .gastos-saldo-val.neg { color: #FB7185; }
+    .gastos-saldo-val.zero { color: var(--texto-2); }
+    .gastos-status-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--elev);
+      color: var(--texto-2);
+    }
+    .gastos-status-tag.pos { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
+    .gastos-status-tag.neg { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+    .gastos-resumo-foot {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px solid var(--borda);
+    }
+    .gastos-mini-lbl { font-size: 11px; color: var(--texto-3); font-weight: 600; }
+    .gastos-mini-val {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--texto);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .gastos-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+    .gastos-tab {
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--texto-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gastos-tab.ativo { background: var(--elev); color: var(--texto); }
+    .gastos-sec-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--acento);
+      margin: 14px 0 8px;
+    }
+    .acerto-card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .acerto-card.meu { border-color: rgba(56, 189, 248, 0.35); }
+    .acerto-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .acerto-fluxo {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--texto);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .acerto-seta { color: var(--texto-3); font-weight: 500; }
+    .acerto-val {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--acento);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .acerto-acoes { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn-mini {
+      flex: 1;
+      min-width: 110px;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--borda-forte);
+      background: var(--elev);
+      color: var(--texto);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 10px;
+    }
+    .btn-mini.prim {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86EFAC;
+    }
+    .saldo-lista {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .saldo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .saldo-row:last-child { border-bottom: none; }
+    .saldo-esq { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-ini {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--elev);
+      border: 1px solid var(--borda-forte);
+      color: var(--acento);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .saldo-nome { font-size: 14px; font-weight: 700; color: var(--texto); }
+    .saldo-pix-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--texto-3);
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: block;
+      margin-top: 1px;
+    }
+    .saldo-pix-btn.tem { color: var(--acento); }
+    .saldo-num {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .saldo-num.pos { color: #4ADE80; }
+    .saldo-num.neg { color: #FB7185; }
+    .saldo-num.zero { color: var(--texto-3); }
+    .despesa-card {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--texto);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .despesa-card:hover { border-color: var(--borda-forte); }
+    .despesa-card.acerto { border-style: dashed; border-color: rgba(34, 197, 94, 0.3); }
+    .despesa-esq { min-width: 0; }
+    .despesa-titulo {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--texto);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .despesa-sub { font-size: 12px; color: var(--texto-2); margin-top: 2px; }
+    .despesa-dir { text-align: right; flex-shrink: 0; }
+    .despesa-total {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--texto);
+      font-variant-numeric: tabular-nums;
+    }
+    .despesa-delta {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .despesa-delta.pos { color: #4ADE80; }
+    .despesa-delta.neg { color: #FB7185; }
+    .despesa-delta.zero { color: var(--texto-3); }
+    .campo { margin-bottom: 13px; }
+    .campo-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--texto-2);
+      margin-bottom: 6px;
+    }
+    .campo-inp {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--borda-forte);
+      background: var(--bg);
+      color: var(--texto);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    .campo-inp:focus { border-color: var(--acento); }
+    .campo-inp.valor {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-opt {
+      background: var(--bg);
+      border: 1px solid var(--borda-forte);
+      color: var(--texto-2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-opt.ativo {
+      background: var(--texto);
+      border-color: var(--texto);
+      color: #0B1117;
+    }
+    .split-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+    .split-tab {
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 4px;
+      color: var(--texto-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .split-tab.ativo { background: var(--elev); color: var(--texto); }
+    .split-lista {
+      background: var(--bg);
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--borda);
+    }
+    .split-row:last-child { border-bottom: none; }
+    .split-row label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--texto);
+      cursor: pointer;
+      flex: 1;
+    }
+    .split-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acento); }
+    .split-num-inp {
+      width: 92px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--borda-forte);
+      background: var(--card);
+      color: var(--texto);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .split-num-inp:focus { border-color: var(--acento); }
+    .split-prev {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--texto-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .split-status {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .split-status.ok { color: #4ADE80; }
+    .split-status.erro { color: #FB7185; }
+    .link-toggle {
+      background: transparent;
+      border: none;
+      color: var(--acento);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .modal-foot { display: flex; gap: 8px; margin-top: 16px; }
+    .btn-prim-full {
+      flex: 1;
+      min-height: 44px;
+      background: var(--texto);
+      color: #0B1117;
+      border: none;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-prim-full:disabled { opacity: 0.45; cursor: default; }
+    .btn-del-gasto {
+      min-height: 44px;
+      padding: 0 14px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #FDA4AF;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* ===== SELETOR DE TEMA & SATÉLITE NO MAPA ===== */
     .btn-satelite {
@@ -1710,7 +2149,48 @@
       </div>
     </main>
 
-    <!-- ABA 4: MALA -->
+    <!-- ABA 4: GASTOS -->
+    <main id="view-gastos" class="view">
+      <div class="gastos-head">
+        <h1>Gastos</h1>
+        <div class="gastos-head-acoes">
+          <button type="button" class="btn-pix-pill sem-pix" id="btn-meu-pix" onclick="abrirModalPix()">
+            <span class="dot-pix"></span>
+            <span id="meu-pix-lbl">Pix</span>
+          </button>
+          <button type="button" class="btn-novo-gasto" onclick="abrirModalGasto(null)">+ Novo</button>
+        </div>
+      </div>
+
+      <section class="gastos-resumo" id="gastos-resumo">
+        <div class="gastos-resumo-top">
+          <div>
+            <div class="gastos-saldo-lbl">Seu saldo</div>
+            <div class="gastos-saldo-val zero" id="gastos-meu-saldo">R$ 0,00</div>
+          </div>
+          <span class="gastos-status-tag" id="gastos-meu-status">Quitado</span>
+        </div>
+        <div class="gastos-resumo-foot">
+          <div>
+            <div class="gastos-mini-lbl">Total do grupo</div>
+            <div class="gastos-mini-val" id="gastos-total-grupo">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="gastos-mini-lbl">Sua parte</div>
+            <div class="gastos-mini-val" id="gastos-minha-parte">R$ 0,00</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="gastos-tabs" role="tablist">
+        <button type="button" class="gastos-tab ativo" id="gtab-acertos" onclick="setSubAbaGastos('acertos')">Acertos</button>
+        <button type="button" class="gastos-tab" id="gtab-despesas" onclick="setSubAbaGastos('despesas')">Despesas</button>
+      </div>
+
+      <div id="gastos-conteudo"></div>
+    </main>
+
+    <!-- ABA 5: MALA -->
     <main id="view-mala" class="view">
       <h1 class="page-title">Mala</h1>
       <div class="prog-bar-wrap">
@@ -1745,6 +2225,10 @@
       <button class="nav-btn" data-tab="explorar" onclick="irAba('explorar')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
         <span>Explorar</span>
+      </button>
+      <button class="nav-btn" data-tab="gastos" onclick="irAba('gastos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        <span>Gastos</span>
       </button>
       <button class="nav-btn" data-tab="mala" onclick="irAba('mala')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -1893,6 +2377,77 @@
     <div class="clima-modal-body" id="clima-modal-body"></div>
   </dialog>
 
+  <!-- MODAL: NOVA / EDITAR DESPESA -->
+  <dialog id="dialog-gasto" class="clima-dialog" closedby="any" aria-labelledby="gasto-modal-titulo">
+    <div class="clima-modal-head">
+      <div class="clima-modal-title-wrap">
+        <h1 id="gasto-modal-titulo" class="clima-modal-title">Nova despesa</h1>
+      </div>
+      <div class="clima-modal-actions">
+        <button type="button" class="btn-x" onclick="fecharModalGasto()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <form class="clima-modal-body" id="form-gasto" onsubmit="salvarGasto(event)">
+      <div class="campo">
+        <label class="campo-lbl" for="gasto-desc">Descrição</label>
+        <input class="campo-inp" id="gasto-desc" type="text" placeholder="Ex.: Churrasco, mercado, pizza" required autocomplete="off">
+      </div>
+      <div class="campo">
+        <label class="campo-lbl" for="gasto-valor">Valor</label>
+        <input class="campo-inp valor" id="gasto-valor" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off" oninput="atualizarPreviewGasto()">
+      </div>
+      <div class="campo">
+        <div class="campo-lbl"><span>Categoria</span></div>
+        <div class="chips-wrap" id="gasto-cats"></div>
+      </div>
+      <div class="campo">
+        <div class="campo-lbl">
+          <span>Quem pagou</span>
+          <button type="button" class="link-toggle" id="btn-toggle-multi-pag" onclick="toggleMultiPagadores()">Vários pagadores</button>
+        </div>
+        <div id="gasto-pagadores-wrap"></div>
+      </div>
+      <div class="campo">
+        <div class="campo-lbl"><span>Divisão</span></div>
+        <div class="split-tabs" id="gasto-split-tabs">
+          <button type="button" class="split-tab ativo" data-tipo="equal" onclick="setTipoDivisao('equal')">Igual</button>
+          <button type="button" class="split-tab" data-tipo="exact" onclick="setTipoDivisao('exact')">Valor</button>
+          <button type="button" class="split-tab" data-tipo="percent" onclick="setTipoDivisao('percent')">%</button>
+          <button type="button" class="split-tab" data-tipo="shares" onclick="setTipoDivisao('shares')">Cotas</button>
+        </div>
+        <div id="gasto-splits-wrap"></div>
+        <div class="split-status" id="gasto-split-status"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-del-gasto" id="btn-excluir-gasto" style="display:none;" onclick="excluirGasto()">Excluir</button>
+        <button type="submit" class="btn-prim-full" id="btn-salvar-gasto">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: CHAVE PIX DO PERFIL -->
+  <dialog id="dialog-pix" class="clima-dialog" closedby="any" aria-labelledby="pix-modal-titulo">
+    <div class="clima-modal-head">
+      <div class="clima-modal-title-wrap">
+        <h1 id="pix-modal-titulo" class="clima-modal-title">Sua chave Pix</h1>
+        <div class="clima-modal-cond" id="pix-modal-sub">Para receber os acertos do grupo</div>
+      </div>
+      <div class="clima-modal-actions">
+        <button type="button" class="btn-x" onclick="fecharModalPix()" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <form class="clima-modal-body" onsubmit="salvarPix(event)">
+      <div class="campo">
+        <label class="campo-lbl" for="pix-input">Chave Pix</label>
+        <input class="campo-inp" id="pix-input" type="text" placeholder="CPF, e-mail, celular ou aleatória" autocomplete="off">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-mini" onclick="fecharModalPix()">Agora não</button>
+        <button type="submit" class="btn-prim-full" id="btn-salvar-pix">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1999,6 +2554,8 @@
       return out;
     }
 
+    const VAULT_PROFILE_IDS = ["valeria", "rommel", "caroline", "cawan", "matheus", "veronica", "gabrielle"];
+
     function decryptVault(password) {
       const clean = String(password || "").replace(/\D/g, "");
       if (clean.length !== 8) return null;
@@ -2008,7 +2565,8 @@
       const encKey = dk.slice(0, 32);
       const macKey = dk.slice(32, 64);
 
-      for (const entry of VAULT.v) {
+      for (let idx = 0; idx < VAULT.v.length; idx++) {
+        const entry = VAULT.v[idx];
         const nonce = b64ToBytes(entry.n);
         const tag = b64ToBytes(entry.t);
         const ct = b64ToBytes(entry.c);
@@ -2027,7 +2585,9 @@
             const end = Math.min(start + 32, ct.length);
             for (let i = start; i < end; i++) pt[i] = ct[i] ^ ks[i - start];
           }
-          return JSON.parse(new TextDecoder().decode(pt));
+          const parsed = JSON.parse(new TextDecoder().decode(pt));
+          parsed._perfilId = VAULT_PROFILE_IDS[idx] || "matheus";
+          return parsed;
         }
       }
       return null;
@@ -2158,6 +2718,7 @@
       atualizarBadgeFav();
       renderListaExplorar();
       renderMala();
+      initSupabaseGastos(dados._perfilId || "matheus");
     }
 
     function copiarCasa() {
@@ -2412,7 +2973,7 @@
     }
 
     (function initDialogsNativos() {
-      ["dialog-clima", "dialog-tema"].forEach((id) => {
+      ["dialog-clima", "dialog-tema", "dialog-gasto", "dialog-pix"].forEach((id) => {
         const dialog = document.getElementById(id);
         if (!dialog) return;
 
@@ -3383,6 +3944,717 @@
     function trocarAcesso() {
       try { localStorage.removeItem("ita_dob_v10"); } catch (e) {}
       location.reload();
+    }
+
+    // ===== GASTOS (SPLITWISE + SUPABASE REALTIME + PIX) =====
+    const SUPABASE_URL = "https://augtilvwfxjcmawlbmjj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Ab-zcny0GryhF0cAAX1iRg_LvTWCLwu";
+    const PERFIS_BASE = [
+      { id: "matheus", name: "Matheus", full_name: "Matheus Ferreira Fernandes", pix_key: null },
+      { id: "cawan", name: "Cawan", full_name: "Cawan Fernando Andrade Quiavenato", pix_key: null },
+      { id: "veronica", name: "Veronica", full_name: "Veronica Ferreira Fernandes", pix_key: null },
+      { id: "gabrielle", name: "Gabrielle", full_name: "Gabrielle Ferreira Fernandes", pix_key: null },
+      { id: "valeria", name: "Valéria", full_name: "Valéria Ribeiro Ferreira", pix_key: null },
+      { id: "rommel", name: "Rommel", full_name: "Rommel Roberto Ribeiro", pix_key: null },
+      { id: "caroline", name: "Caroline", full_name: "Caroline Rodrigues Ribeiro", pix_key: null }
+    ];
+    const CATEGORIAS_GASTO = [
+      { id: "mercado", label: "Mercado" },
+      { id: "comida", label: "Comida" },
+      { id: "praia", label: "Praia" },
+      { id: "casa", label: "Casa" },
+      { id: "transporte", label: "Transporte" },
+      { id: "geral", label: "Geral" }
+    ];
+
+    let sbClient = null;
+    let sbChannel = null;
+    let sbReloadTimer = null;
+    let MEU_PERFIL_ID = "matheus";
+    let perfisGrupo = PERFIS_BASE.map(p => ({ ...p }));
+    let despesasGrupo = [];
+    let subAbaGastos = "acertos";
+    let pixPromptFeito = false;
+
+    let gastoEditId = null;
+    let gastoCatAtual = "mercado";
+    let gastoMultiPag = false;
+    let gastoPagadorUnico = "matheus";
+    let gastoPagadoresVals = {};
+    let gastoTipoDiv = "equal";
+    let gastoPartEqual = {};
+    let gastoSplitVals = {};
+
+    function perfilPorId(id) {
+      return perfisGrupo.find(p => p.id === id) || { id, name: id, full_name: id, pix_key: null };
+    }
+
+    function iniciaisPerfil(name) {
+      return String(name || "?").trim().slice(0, 2).toUpperCase();
+    }
+
+    function fmtBRL(cents, comSinal = false) {
+      const abs = Math.abs(Math.round(cents || 0)) / 100;
+      const str = abs.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (comSinal && cents > 0) return "+R$ " + str;
+      if (cents < 0) return "-R$ " + str;
+      return "R$ " + str;
+    }
+
+    function parseReaisParaCentavos(str) {
+      const clean = String(str || "").replace(/[^\d.,]/g, "").trim();
+      if (!clean) return 0;
+      let norm = clean;
+      if (clean.includes(",")) {
+        norm = clean.replace(/\./g, "").replace(",", ".");
+      }
+      const n = parseFloat(norm);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return Math.round(n * 100);
+    }
+
+    function fmtInputReais(cents) {
+      if (!cents) return "";
+      return (cents / 100).toFixed(2).replace(".", ",");
+    }
+
+    function atualizarBotaoMeuPix() {
+      const meu = perfilPorId(MEU_PERFIL_ID);
+      const btn = document.getElementById("btn-meu-pix");
+      const lbl = document.getElementById("meu-pix-lbl");
+      if (!btn || !lbl) return;
+      lbl.textContent = meu.name + " · Pix";
+      btn.classList.toggle("sem-pix", !meu.pix_key);
+    }
+
+    async function initSupabaseGastos(perfilId) {
+      MEU_PERFIL_ID = perfilId || "matheus";
+      atualizarBotaoMeuPix();
+      if (!window.supabase || !window.supabase.createClient) {
+        renderGastos();
+        return;
+      }
+      if (!sbClient) {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+      await carregarDadosGastos(true);
+      if (!sbChannel) {
+        sbChannel = sbClient
+          .channel("guia-ita-sync")
+          .on("postgres_changes", { event: "*", schema: "public", table: "guia_ita_profiles" }, agendarReloadGastos)
+          .on("postgres_changes", { event: "*", schema: "public", table: "guia_ita_expenses" }, agendarReloadGastos)
+          .on("postgres_changes", { event: "*", schema: "public", table: "guia_ita_expense_payers" }, agendarReloadGastos)
+          .on("postgres_changes", { event: "*", schema: "public", table: "guia_ita_expense_splits" }, agendarReloadGastos)
+          .subscribe();
+      }
+    }
+
+    function agendarReloadGastos() {
+      clearTimeout(sbReloadTimer);
+      sbReloadTimer = setTimeout(() => carregarDadosGastos(false), 260);
+    }
+
+    async function carregarDadosGastos(verificarPix) {
+      if (!sbClient) return;
+      try {
+        const [pRes, eRes, pyRes, spRes] = await Promise.all([
+          sbClient.from("guia_ita_profiles").select("*"),
+          sbClient.from("guia_ita_expenses").select("*").order("created_at", { ascending: false }),
+          sbClient.from("guia_ita_expense_payers").select("*"),
+          sbClient.from("guia_ita_expense_splits").select("*")
+        ]);
+        if (pRes.data && pRes.data.length) {
+          const byId = {};
+          pRes.data.forEach(r => { byId[r.id] = r; });
+          perfisGrupo = PERFIS_BASE.map(base => byId[base.id] ? { ...base, ...byId[base.id] } : { ...base });
+        }
+        const payersByExp = {};
+        (pyRes.data || []).forEach(r => {
+          if (!payersByExp[r.expense_id]) payersByExp[r.expense_id] = [];
+          payersByExp[r.expense_id].push(r);
+        });
+        const splitsByExp = {};
+        (spRes.data || []).forEach(r => {
+          if (!splitsByExp[r.expense_id]) splitsByExp[r.expense_id] = [];
+          splitsByExp[r.expense_id].push(r);
+        });
+        despesasGrupo = (eRes.data || []).map(e => ({
+          ...e,
+          payers: payersByExp[e.id] || [],
+          splits: splitsByExp[e.id] || []
+        }));
+      } catch (err) {
+        console.error("Erro ao carregar gastos:", err);
+      } finally {
+        atualizarBotaoMeuPix();
+        renderGastos();
+        if (verificarPix && !pixPromptFeito) {
+          const meu = perfilPorId(MEU_PERFIL_ID);
+          if (!meu.pix_key) {
+            pixPromptFeito = true;
+            setTimeout(() => abrirModalPix(), 450);
+          }
+        }
+      }
+    }
+
+    function calcularSaldos() {
+      const saldos = {};
+      perfisGrupo.forEach(p => { saldos[p.id] = 0; });
+      let totalGrupo = 0;
+      let minhaParte = 0;
+      despesasGrupo.forEach(e => {
+        if (!e.is_settlement) totalGrupo += e.amount_cents;
+        e.payers.forEach(py => {
+          if (saldos[py.user_id] === undefined) saldos[py.user_id] = 0;
+          saldos[py.user_id] += py.paid_cents;
+        });
+        e.splits.forEach(sp => {
+          if (saldos[sp.user_id] === undefined) saldos[sp.user_id] = 0;
+          saldos[sp.user_id] -= sp.owed_cents;
+          if (!e.is_settlement && sp.user_id === MEU_PERFIL_ID) {
+            minhaParte += sp.owed_cents;
+          }
+        });
+      });
+      return { saldos, totalGrupo, minhaParte };
+    }
+
+    function simplificarDividas(saldos) {
+      const devedores = [];
+      const credores = [];
+      Object.entries(saldos).forEach(([id, amt]) => {
+        if (amt < 0) devedores.push([id, -amt]);
+        else if (amt > 0) credores.push([id, amt]);
+      });
+      devedores.sort((a, b) => b[1] - a[1]);
+      credores.sort((a, b) => b[1] - a[1]);
+
+      const transacoes = [];
+      let i = 0, j = 0;
+      while (i < devedores.length && j < credores.length) {
+        const [devId, devAmt] = devedores[i];
+        const [credId, credAmt] = credores[j];
+        const val = Math.min(devAmt, credAmt);
+        if (val > 0) transacoes.push({ de: devId, para: credId, valor: val });
+        devedores[i][1] -= val;
+        credores[j][1] -= val;
+        if (devedores[i][1] === 0) i++;
+        if (credores[j][1] === 0) j++;
+      }
+      return transacoes;
+    }
+
+    function setSubAbaGastos(aba) {
+      subAbaGastos = aba;
+      document.getElementById("gtab-acertos").classList.toggle("ativo", aba === "acertos");
+      document.getElementById("gtab-despesas").classList.toggle("ativo", aba === "despesas");
+      renderGastos();
+    }
+
+    function renderGastos() {
+      const { saldos, totalGrupo, minhaParte } = calcularSaldos();
+      const meuSaldo = saldos[MEU_PERFIL_ID] || 0;
+
+      const saldoEl = document.getElementById("gastos-meu-saldo");
+      const statusEl = document.getElementById("gastos-meu-status");
+      if (saldoEl && statusEl) {
+        saldoEl.textContent = fmtBRL(meuSaldo, true);
+        saldoEl.className = "gastos-saldo-val " + (meuSaldo > 0 ? "pos" : meuSaldo < 0 ? "neg" : "zero");
+        statusEl.textContent = meuSaldo > 0 ? "A receber" : meuSaldo < 0 ? "A pagar" : "Quitado";
+        statusEl.className = "gastos-status-tag " + (meuSaldo > 0 ? "pos" : meuSaldo < 0 ? "neg" : "");
+      }
+      const totEl = document.getElementById("gastos-total-grupo");
+      const parEl = document.getElementById("gastos-minha-parte");
+      if (totEl) totEl.textContent = fmtBRL(totalGrupo);
+      if (parEl) parEl.textContent = fmtBRL(minhaParte);
+
+      const cont = document.getElementById("gastos-conteudo");
+      if (!cont) return;
+
+      if (subAbaGastos === "acertos") {
+        const acertos = simplificarDividas(saldos);
+        const acertosHtml = acertos.length
+          ? acertos.map(t => {
+              const de = perfilPorId(t.de);
+              const para = perfilPorId(t.para);
+              const ehMeu = t.de === MEU_PERFIL_ID || t.para === MEU_PERFIL_ID;
+              const pixBtn = para.pix_key
+                ? `<button type="button" class="btn-mini" onclick="copiarPixUsuario('${para.id}')">Copiar Pix de ${para.name}</button>`
+                : "";
+              return `
+                <div class="acerto-card${ehMeu ? " meu" : ""}">
+                  <div class="acerto-top">
+                    <div class="acerto-fluxo">
+                      <span>${de.name}</span>
+                      <span class="acerto-seta">→</span>
+                      <span>${para.name}</span>
+                    </div>
+                    <span class="acerto-val">${fmtBRL(t.valor)}</span>
+                  </div>
+                  <div class="acerto-acoes">
+                    ${pixBtn}
+                    <button type="button" class="btn-mini prim" onclick="registrarAcerto('${t.de}','${t.para}',${t.valor})">Quitar</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : '<div class="card" style="text-align:center;color:var(--texto-2);padding:20px;">Tudo acertado</div>';
+
+        const saldosHtml = perfisGrupo.map(p => {
+          const s = saldos[p.id] || 0;
+          const cls = s > 0 ? "pos" : s < 0 ? "neg" : "zero";
+          const pixBtn = p.pix_key
+            ? `<button type="button" class="saldo-pix-btn tem" onclick="copiarPixUsuario('${p.id}')">Copiar Pix</button>`
+            : `<span class="saldo-pix-btn">Sem Pix</span>`;
+          return `
+            <div class="saldo-row">
+              <div class="saldo-esq">
+                <span class="avatar-ini">${iniciaisPerfil(p.name)}</span>
+                <div>
+                  <div class="saldo-nome">${p.name}${p.id === MEU_PERFIL_ID ? " · Você" : ""}</div>
+                  ${pixBtn}
+                </div>
+              </div>
+              <span class="saldo-num ${cls}">${fmtBRL(s, true)}</span>
+            </div>
+          `;
+        }).join("");
+
+        cont.innerHTML = `
+          <div class="gastos-sec-lbl">Quem paga quem</div>
+          ${acertosHtml}
+          <div class="gastos-sec-lbl">Saldos do grupo</div>
+          <div class="saldo-lista">${saldosHtml}</div>
+        `;
+      } else {
+        if (!despesasGrupo.length) {
+          cont.innerHTML = '<div class="vazio">Nenhuma despesa lançada ainda.</div>';
+          return;
+        }
+        cont.innerHTML = despesasGrupo.map(e => {
+          const dt = new Date(e.created_at);
+          const dataTxt = String(dt.getDate()).padStart(2, "0") + "/" + String(dt.getMonth() + 1).padStart(2, "0");
+          const pagTxt = e.payers.length === 1
+            ? perfilPorId(e.payers[0].user_id).name + " pagou"
+            : e.payers.length + " pagaram";
+          const pagoPorMim = (e.payers.find(x => x.user_id === MEU_PERFIL_ID) || {}).paid_cents || 0;
+          const minhaCota = (e.splits.find(x => x.user_id === MEU_PERFIL_ID) || {}).owed_cents || 0;
+          const delta = pagoPorMim - minhaCota;
+          const dCls = delta > 0 ? "pos" : delta < 0 ? "neg" : "zero";
+          const catObj = CATEGORIAS_GASTO.find(c => c.id === e.category);
+          const subTxt = e.is_settlement
+            ? `${dataTxt} · Acerto`
+            : `${dataTxt} · ${catObj ? catObj.label : "Geral"} · ${pagTxt}`;
+          return `
+            <button type="button" class="despesa-card${e.is_settlement ? " acerto" : ""}" onclick="abrirModalGasto('${e.id}')">
+              <div class="despesa-esq">
+                <div class="despesa-titulo">${e.description}</div>
+                <div class="despesa-sub">${subTxt}</div>
+              </div>
+              <div class="despesa-dir">
+                <div class="despesa-total">${fmtBRL(e.amount_cents)}</div>
+                <div class="despesa-delta ${dCls}">${delta === 0 ? "—" : fmtBRL(delta, true)}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+    }
+
+    function copiarPixUsuario(id) {
+      const p = perfilPorId(id);
+      if (!p.pix_key) { toast("Sem chave Pix cadastrada"); return; }
+      copiar(p.pix_key, `Pix de ${p.name} copiado!`);
+    }
+
+    function abrirModalPix() {
+      const meu = perfilPorId(MEU_PERFIL_ID);
+      document.getElementById("pix-modal-titulo").textContent = "Olá, " + meu.name;
+      document.getElementById("pix-input").value = meu.pix_key || "";
+      const dialog = document.getElementById("dialog-pix");
+      dialog.removeAttribute("data-closing");
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function fecharModalPix() {
+      closeTopLayer(document.getElementById("dialog-pix"));
+    }
+
+    async function salvarPix(e) {
+      e.preventDefault();
+      const val = (document.getElementById("pix-input").value || "").trim();
+      const btn = document.getElementById("btn-salvar-pix");
+      btn.disabled = true;
+      try {
+        if (sbClient) {
+          const { error } = await sbClient
+            .from("guia_ita_profiles")
+            .update({ pix_key: val || null, updated_at: new Date().toISOString() })
+            .eq("id", MEU_PERFIL_ID);
+          if (error) throw error;
+        }
+        const p = perfilPorId(MEU_PERFIL_ID);
+        p.pix_key = val || null;
+        atualizarBotaoMeuPix();
+        renderGastos();
+        fecharModalPix();
+        toast(val ? "Chave Pix salva!" : "Chave Pix removida");
+      } catch (err) {
+        toast("Erro ao salvar Pix");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function registrarAcerto(deId, paraId, valorCents) {
+      if (!sbClient) { toast("Sem conexão"); return; }
+      const de = perfilPorId(deId);
+      const para = perfilPorId(paraId);
+      if (!confirm(`Confirmar pagamento de ${fmtBRL(valorCents)} de ${de.name} para ${para.name}?`)) return;
+      try {
+        const { data: exp, error: eErr } = await sbClient
+          .from("guia_ita_expenses")
+          .insert({
+            description: `Acerto ${de.name} → ${para.name}`,
+            amount_cents: valorCents,
+            category: "geral",
+            split_type: "settlement",
+            is_settlement: true,
+            created_by: MEU_PERFIL_ID
+          })
+          .select()
+          .single();
+        if (eErr) throw eErr;
+        await Promise.all([
+          sbClient.from("guia_ita_expense_payers").insert({ expense_id: exp.id, user_id: deId, paid_cents: valorCents }),
+          sbClient.from("guia_ita_expense_splits").insert({ expense_id: exp.id, user_id: paraId, owed_cents: valorCents })
+        ]);
+        toast("Acerto registrado!");
+        await carregarDadosGastos(false);
+      } catch (err) {
+        toast("Erro ao registrar acerto");
+      }
+    }
+
+    function abrirModalGasto(expenseId) {
+      gastoEditId = expenseId || null;
+      const exp = expenseId ? despesasGrupo.find(x => x.id === expenseId) : null;
+      document.getElementById("gasto-modal-titulo").textContent = exp ? "Editar despesa" : "Nova despesa";
+      document.getElementById("btn-excluir-gasto").style.display = exp ? "block" : "none";
+      document.getElementById("gasto-desc").value = exp ? exp.description : "";
+      document.getElementById("gasto-valor").value = exp ? fmtInputReais(exp.amount_cents) : "";
+
+      gastoCatAtual = exp ? (exp.category || "geral") : "mercado";
+      gastoPagadoresVals = {};
+      gastoPartEqual = {};
+      gastoSplitVals = {};
+
+      if (exp && exp.payers.length > 1) {
+        gastoMultiPag = true;
+        exp.payers.forEach(py => { gastoPagadoresVals[py.user_id] = fmtInputReais(py.paid_cents); });
+      } else {
+        gastoMultiPag = false;
+        gastoPagadorUnico = (exp && exp.payers[0]) ? exp.payers[0].user_id : MEU_PERFIL_ID;
+      }
+
+      if (exp && !exp.is_settlement && ["equal", "exact", "percent", "shares"].includes(exp.split_type)) {
+        gastoTipoDiv = exp.split_type;
+      } else {
+        gastoTipoDiv = exp ? "exact" : "equal";
+      }
+
+      perfisGrupo.forEach(p => {
+        const sp = exp ? exp.splits.find(s => s.user_id === p.id) : null;
+        gastoPartEqual[p.id] = exp ? Boolean(sp) : true;
+        if (gastoTipoDiv === "exact") {
+          gastoSplitVals[p.id] = sp ? fmtInputReais(sp.owed_cents) : "";
+        } else if (gastoTipoDiv === "percent") {
+          gastoSplitVals[p.id] = (sp && exp.amount_cents) ? ((sp.owed_cents / exp.amount_cents) * 100).toFixed(1).replace(".", ",") : "";
+        } else if (gastoTipoDiv === "shares") {
+          gastoSplitVals[p.id] = sp ? "1" : "0";
+        } else {
+          gastoSplitVals[p.id] = "";
+        }
+      });
+
+      renderFormGasto();
+      const dialog = document.getElementById("dialog-gasto");
+      dialog.removeAttribute("data-closing");
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function fecharModalGasto() {
+      closeTopLayer(document.getElementById("dialog-gasto"));
+    }
+
+    function setCategoriaGasto(cat) {
+      gastoCatAtual = cat;
+      renderFormGasto();
+    }
+
+    function toggleMultiPagadores() {
+      gastoMultiPag = !gastoMultiPag;
+      if (gastoMultiPag) {
+        const tot = parseReaisParaCentavos(document.getElementById("gasto-valor").value);
+        if (Object.values(gastoPagadoresVals).every(v => !v) && tot > 0) {
+          gastoPagadoresVals[gastoPagadorUnico] = fmtInputReais(tot);
+        }
+      }
+      renderFormGasto();
+    }
+
+    function setPagadorUnico(id) {
+      gastoPagadorUnico = id;
+      renderFormGasto();
+    }
+
+    function setTipoDivisao(tipo) {
+      gastoTipoDiv = tipo;
+      if (tipo === "shares") {
+        perfisGrupo.forEach(p => {
+          if (gastoSplitVals[p.id] === "" || gastoSplitVals[p.id] === undefined) {
+            gastoSplitVals[p.id] = gastoPartEqual[p.id] ? "1" : "0";
+          }
+        });
+      }
+      renderFormGasto();
+    }
+
+    function calcularSplitsDoForm(totalCents) {
+      if (totalCents <= 0) return { ok: false, msg: "Informe o valor", splits: [] };
+      const splits = [];
+
+      if (gastoTipoDiv === "equal") {
+        const ativos = perfisGrupo.filter(p => gastoPartEqual[p.id]);
+        if (!ativos.length) return { ok: false, msg: "Selecione ao menos 1 pessoa", splits: [] };
+        const base = Math.floor(totalCents / ativos.length);
+        let resto = totalCents - base * ativos.length;
+        ativos.forEach(p => {
+          const v = base + (resto > 0 ? 1 : 0);
+          if (resto > 0) resto--;
+          if (v > 0) splits.push({ user_id: p.id, owed_cents: v });
+        });
+        return { ok: true, msg: `${ativos.length} pessoas · ${fmtBRL(base)} cada`, splits };
+      }
+
+      if (gastoTipoDiv === "exact") {
+        let soma = 0;
+        perfisGrupo.forEach(p => {
+          const v = parseReaisParaCentavos(gastoSplitVals[p.id]);
+          if (v > 0) { splits.push({ user_id: p.id, owed_cents: v }); soma += v; }
+        });
+        const diff = totalCents - soma;
+        if (diff !== 0) {
+          return { ok: false, msg: diff > 0 ? `Falta ${fmtBRL(diff)}` : `Passou ${fmtBRL(-diff)}`, splits };
+        }
+        return { ok: true, msg: "Valores conferem", splits };
+      }
+
+      if (gastoTipoDiv === "percent") {
+        const itens = [];
+        let somaPct = 0;
+        perfisGrupo.forEach(p => {
+          const pct = parseFloat(String(gastoSplitVals[p.id] || "").replace(",", "."));
+          if (Number.isFinite(pct) && pct > 0) {
+            itens.push({ id: p.id, pct });
+            somaPct += pct;
+          }
+        });
+        if (Math.abs(somaPct - 100) > 0.15) {
+          const falta = 100 - somaPct;
+          return { ok: false, msg: falta > 0 ? `Falta ${falta.toFixed(1).replace(".", ",")}%` : `Passou ${(-falta).toFixed(1).replace(".", ",")}%`, splits: [] };
+        }
+        let somaCents = 0;
+        itens.forEach((it, idx) => {
+          const c = idx === itens.length - 1 ? totalCents - somaCents : Math.round((totalCents * it.pct) / 100);
+          somaCents += c;
+          if (c > 0) splits.push({ user_id: it.id, owed_cents: c });
+        });
+        return { ok: true, msg: "100% distribuído", splits };
+      }
+
+      if (gastoTipoDiv === "shares") {
+        const itens = [];
+        let somaCotas = 0;
+        perfisGrupo.forEach(p => {
+          const q = parseFloat(String(gastoSplitVals[p.id] || "").replace(",", "."));
+          if (Number.isFinite(q) && q > 0) {
+            itens.push({ id: p.id, q });
+            somaCotas += q;
+          }
+        });
+        if (somaCotas <= 0) return { ok: false, msg: "Informe ao menos 1 cota", splits: [] };
+        let somaCents = 0;
+        itens.forEach((it, idx) => {
+          const c = idx === itens.length - 1 ? totalCents - somaCents : Math.floor((totalCents * it.q) / somaCotas);
+          somaCents += c;
+          if (c > 0) splits.push({ user_id: it.id, owed_cents: c });
+        });
+        return { ok: true, msg: `${somaCotas} cotas`, splits };
+      }
+
+      return { ok: false, msg: "", splits: [] };
+    }
+
+    function calcularPayersDoForm(totalCents) {
+      if (totalCents <= 0) return { ok: false, payers: [] };
+      if (!gastoMultiPag) {
+        return { ok: true, payers: [{ user_id: gastoPagadorUnico, paid_cents: totalCents }] };
+      }
+      const payers = [];
+      let soma = 0;
+      perfisGrupo.forEach(p => {
+        const v = parseReaisParaCentavos(gastoPagadoresVals[p.id]);
+        if (v > 0) { payers.push({ user_id: p.id, paid_cents: v }); soma += v; }
+      });
+      return { ok: soma === totalCents && payers.length > 0, diff: totalCents - soma, payers };
+    }
+
+    function atualizarPreviewGasto() {
+      const totalCents = parseReaisParaCentavos(document.getElementById("gasto-valor").value);
+      const spRes = calcularSplitsDoForm(totalCents);
+      const pyRes = calcularPayersDoForm(totalCents);
+      const stEl = document.getElementById("gasto-split-status");
+      if (stEl) {
+        if (gastoMultiPag && !pyRes.ok && totalCents > 0) {
+          stEl.textContent = pyRes.diff > 0 ? `Pagadores: falta ${fmtBRL(pyRes.diff)}` : `Pagadores: passou ${fmtBRL(-pyRes.diff)}`;
+          stEl.className = "split-status erro";
+        } else {
+          stEl.textContent = spRes.msg;
+          stEl.className = "split-status " + (spRes.ok ? "ok" : "erro");
+        }
+      }
+      if (gastoTipoDiv === "equal") {
+        const mapSp = {};
+        spRes.splits.forEach(s => { mapSp[s.user_id] = s.owed_cents; });
+        perfisGrupo.forEach(p => {
+          const el = document.getElementById("sp-prev-" + p.id);
+          if (el) el.textContent = mapSp[p.id] ? fmtBRL(mapSp[p.id]) : "—";
+        });
+      }
+    }
+
+    function renderFormGasto() {
+      document.getElementById("gasto-cats").innerHTML = CATEGORIAS_GASTO.map(c => `
+        <button type="button" class="chip-opt${gastoCatAtual === c.id ? " ativo" : ""}" onclick="setCategoriaGasto('${c.id}')">${c.label}</button>
+      `).join("");
+
+      document.getElementById("btn-toggle-multi-pag").textContent = gastoMultiPag ? "Um pagador" : "Vários pagadores";
+      const pagWrap = document.getElementById("gasto-pagadores-wrap");
+      if (!gastoMultiPag) {
+        pagWrap.innerHTML = `<div class="chips-wrap">${perfisGrupo.map(p => `
+          <button type="button" class="chip-opt${gastoPagadorUnico === p.id ? " ativo" : ""}" onclick="setPagadorUnico('${p.id}')">${p.name}</button>
+        `).join("")}</div>`;
+      } else {
+        pagWrap.innerHTML = `<div class="split-lista">${perfisGrupo.map(p => `
+          <div class="split-row">
+            <label for="pag-inp-${p.id}">${p.name}</label>
+            <input class="split-num-inp" id="pag-inp-${p.id}" type="text" inputmode="decimal" placeholder="0,00" value="${gastoPagadoresVals[p.id] || ""}" oninput="gastoPagadoresVals['${p.id}']=this.value;atualizarPreviewGasto()">
+          </div>
+        `).join("")}</div>`;
+      }
+
+      document.querySelectorAll("#gasto-split-tabs .split-tab").forEach(b => {
+        b.classList.toggle("ativo", b.dataset.tipo === gastoTipoDiv);
+      });
+
+      const spWrap = document.getElementById("gasto-splits-wrap");
+      if (gastoTipoDiv === "equal") {
+        spWrap.innerHTML = `<div class="split-lista">${perfisGrupo.map(p => `
+          <div class="split-row">
+            <label>
+              <input type="checkbox" ${gastoPartEqual[p.id] ? "checked" : ""} onchange="gastoPartEqual['${p.id}']=this.checked;atualizarPreviewGasto()">
+              <span>${p.name}</span>
+            </label>
+            <span class="split-prev" id="sp-prev-${p.id}">—</span>
+          </div>
+        `).join("")}</div>`;
+      } else {
+        const ph = gastoTipoDiv === "exact" ? "0,00" : gastoTipoDiv === "percent" ? "0%" : "1";
+        spWrap.innerHTML = `<div class="split-lista">${perfisGrupo.map(p => `
+          <div class="split-row">
+            <label for="sp-inp-${p.id}">${p.name}</label>
+            <input class="split-num-inp" id="sp-inp-${p.id}" type="text" inputmode="decimal" placeholder="${ph}" value="${gastoSplitVals[p.id] || ""}" oninput="gastoSplitVals['${p.id}']=this.value;atualizarPreviewGasto()">
+          </div>
+        `).join("")}</div>`;
+      }
+      atualizarPreviewGasto();
+    }
+
+    async function salvarGasto(e) {
+      e.preventDefault();
+      if (!sbClient) { toast("Sem conexão"); return; }
+      const desc = (document.getElementById("gasto-desc").value || "").trim();
+      const totalCents = parseReaisParaCentavos(document.getElementById("gasto-valor").value);
+      const pyRes = calcularPayersDoForm(totalCents);
+      const spRes = calcularSplitsDoForm(totalCents);
+      if (!desc) { toast("Informe a descrição"); return; }
+      if (!pyRes.ok) { toast("Confira os valores de quem pagou"); return; }
+      if (!spRes.ok) { toast(spRes.msg || "Confira a divisão"); return; }
+
+      const btn = document.getElementById("btn-salvar-gasto");
+      btn.disabled = true;
+      try {
+        let expId = gastoEditId;
+        if (expId) {
+          const { error } = await sbClient
+            .from("guia_ita_expenses")
+            .update({
+              description: desc,
+              amount_cents: totalCents,
+              category: gastoCatAtual,
+              split_type: gastoTipoDiv
+            })
+            .eq("id", expId);
+          if (error) throw error;
+          await Promise.all([
+            sbClient.from("guia_ita_expense_payers").delete().eq("expense_id", expId),
+            sbClient.from("guia_ita_expense_splits").delete().eq("expense_id", expId)
+          ]);
+        } else {
+          const { data: exp, error } = await sbClient
+            .from("guia_ita_expenses")
+            .insert({
+              description: desc,
+              amount_cents: totalCents,
+              category: gastoCatAtual,
+              split_type: gastoTipoDiv,
+              is_settlement: false,
+              created_by: MEU_PERFIL_ID
+            })
+            .select()
+            .single();
+          if (error) throw error;
+          expId = exp.id;
+        }
+        await Promise.all([
+          sbClient.from("guia_ita_expense_payers").insert(pyRes.payers.map(p => ({ expense_id: expId, ...p }))),
+          sbClient.from("guia_ita_expense_splits").insert(spRes.splits.map(s => ({ expense_id: expId, ...s })))
+        ]);
+        fecharModalGasto();
+        toast(gastoEditId ? "Despesa atualizada!" : "Despesa salva!");
+        await carregarDadosGastos(false);
+      } catch (err) {
+        console.error(err);
+        toast("Erro ao salvar despesa");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function excluirGasto() {
+      if (!gastoEditId || !sbClient) return;
+      if (!confirm("Excluir esta despesa?")) return;
+      try {
+        const { error } = await sbClient.from("guia_ita_expenses").delete().eq("id", gastoEditId);
+        if (error) throw error;
+        fecharModalGasto();
+        toast("Despesa excluída");
+        await carregarDadosGastos(false);
+      } catch (err) {
+        toast("Erro ao excluir");
+      }
     }
 
     // ===== BOOT =====
